@@ -15,6 +15,19 @@
 
 **ezplog** is a modern Python logging framework combining Rich console rendering and loguru file logging with an explicit app/lib compatibility model.
 
+## Upgrading to 2.4
+
+**2.4.0 includes breaking changes despite retaining the 2.x version number.**
+The legacy `ezpl` import package has been removed: use `from ezplog import Ezpl`
+and `from ezplog.lib_mode import get_logger, get_printer`. The executable remains
+`ezpl`.
+
+The CLI now uses Typer, and console labels, colors, panels, and wrapping have
+been refreshed. Typer also installs Pydantic and the compiled `pydantic-core`
+extension, including when ezplog is used only as a library.
+See the [2.4 migration notes](https://neuraaak.github.io/ezplog/cli/#upgrading-to-24)
+for the full list of display changes. File logging retains its existing format.
+
 ## 📦 Installation
 
 ```bash
@@ -141,7 +154,7 @@ See **[Development Guide](https://neuraaak.github.io/ezplog/guides/development/)
 
 - **rich>=13.0.0** – Beautiful console output and formatting
 - **loguru>=0.7.2** – Modern and powerful file logging
-- **click>=8.0.0** – CLI framework
+- **typer>=0.29.3** – Typed CLI with Rich help
 
 ## 🔧 Quick API Reference
 

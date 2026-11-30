@@ -61,10 +61,14 @@ ezpl.get_printer().success("Ready")  # (2)!
 
 ## 📋 Requirements
 
-- Python >= 3.11
+- Python >= 3.13
 - `rich >= 13.0.0`
 - `loguru >= 0.7.2`
-- `click >= 8.0.0`
+- `typer >= 0.29.3`
+
+Typer brings Pydantic, the compiled `pydantic-core` extension, `annotated-doc`,
+`annotated-types`, `typing-inspection`, and `shellingham`. These dependencies
+are installed for library-only usage too. See the [2.4 migration notes](cli/index.md#upgrading-to-24).
 
 ## ⚖️ License
 
