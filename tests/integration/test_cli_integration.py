@@ -239,7 +239,6 @@ class TestCLIConfigManagement:
         "config get",
         "config set",
         "config reset",
-        "version",
         "info",
         "docs",
     ],

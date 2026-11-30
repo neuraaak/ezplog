@@ -25,7 +25,7 @@ from rich.text import Text
 # Local imports
 from .._version import __version__
 from ._console import console
-from .commands import _config, _docs, _info, _logs, _version
+from .commands import _config, _docs, _info, _logs
 
 # ///////////////////////////////////////////////////////////////
 # CLI GROUP
@@ -109,7 +109,6 @@ cli.add_typer(_logs.logs_group, name="logs")
 cli.add_typer(_config.config_group, name="config")
 cli.command("docs", help="Open the online documentation")(_docs.docs_command)
 cli.command("info", help="Display package information")(_info.info_command)
-cli.command("version", help="Display version information")(_version.version_command)
 
 
 # ///////////////////////////////////////////////////////////////

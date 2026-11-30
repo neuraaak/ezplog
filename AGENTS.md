@@ -60,7 +60,7 @@ src/
 │   ├── lib_mode.py
 │   ├── cli/
 │   │   ├── main.py         # groupe CLI Click
-│   │   ├── commands/       # _config, _docs, _info, _logs, _version
+│   │   ├── commands/       # _config, _docs, _info, _logs
 │   │   └── utils/          # _log_parser, _log_stats, _env_manager
 │   ├── config/
 │   │   ├── manager.py      # ConfigurationManager

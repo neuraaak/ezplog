@@ -19,7 +19,6 @@ from ._config import config_group
 from ._docs import docs_command
 from ._info import info_command
 from ._logs import logs_group
-from ._version import version_command
 
 # ///////////////////////////////////////////////////////////////
 # PUBLIC API
@@ -29,7 +28,6 @@ __all__ = [
     # CLI command groups
     "logs_group",
     "config_group",
-    "version_command",
     "info_command",
     "docs_command",
 ]
