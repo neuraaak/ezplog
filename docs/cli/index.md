@@ -46,7 +46,6 @@ ezpl [OPTIONS] COMMAND [ARGS]...
 
 | Command        | Description                                 |
 | :------------- | :------------------------------------------ |
-| `ezpl info`    | Show package and configuration information. |
 | `ezpl docs`    | Open the online documentation website.      |
 
 ## 🧪 Examples

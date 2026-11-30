@@ -17,7 +17,6 @@ from __future__ import annotations
 # Local imports
 from ._config import config_group
 from ._docs import docs_command
-from ._info import info_command
 from ._logs import logs_group
 
 # ///////////////////////////////////////////////////////////////
@@ -28,6 +27,5 @@ __all__ = [
     # CLI command groups
     "logs_group",
     "config_group",
-    "info_command",
     "docs_command",
 ]
