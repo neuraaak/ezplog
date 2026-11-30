@@ -19,13 +19,14 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 # Third-party imports
-import click
+import typer
+from rich import box
 from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
 # Local imports
-import ezpl
+import ezplog
 
 from ...config import ConfigurationManager
 from .._console import console
@@ -35,7 +36,6 @@ from .._console import console
 # ///////////////////////////////////////////////////////////////
 
 
-@click.command(name="info", help="Display package information")
 def info_command() -> None:
     """
     Display package information.
@@ -45,16 +45,16 @@ def info_command() -> None:
     """
     try:
         # Package info
-        ezpl_version = getattr(ezpl, "__version__", "unknown")
-        author = getattr(ezpl, "__author__", "unknown")
-        maintainer = getattr(ezpl, "__maintainer__", "unknown")
-        description = getattr(ezpl, "__description__", "unknown")
-        url = getattr(ezpl, "__url__", "unknown")
+        ezpl_version = getattr(ezplog, "__version__", "unknown")
+        author = getattr(ezplog, "__author__", "unknown")
+        maintainer = getattr(ezplog, "__maintainer__", "unknown")
+        description = getattr(ezplog, "__description__", "unknown")
+        url = getattr(ezplog, "__url__", "unknown")
 
         # Package location
         try:
             package_path = (
-                Path(ezpl.__file__).parent if hasattr(ezpl, "__file__") else None
+                Path(ezplog.__file__).parent if hasattr(ezplog, "__file__") else None
             )
         except (AttributeError, TypeError, OSError):
             package_path = None
@@ -66,24 +66,22 @@ def info_command() -> None:
 
         # Build info text
         text = Text()
-        text.append("Package Information\n", style="bold bright_blue")
-        text.append("=" * 50 + "\n\n", style="dim")
 
         # Version
         text.append("Version: ", style="bold")
-        text.append(f"{ezpl_version}\n", style="white")
+        text.append(f"{ezpl_version}\n", style="default")
 
         # Author
         text.append("Author: ", style="bold")
-        text.append(f"{author}\n", style="white")
+        text.append(f"{author}\n", style="default")
 
         if maintainer != author:
             text.append("Maintainer: ", style="bold")
-            text.append(f"{maintainer}\n", style="white")
+            text.append(f"{maintainer}\n", style="default")
 
         # Description
         text.append("\nDescription:\n", style="bold")
-        text.append(f"  {description}\n", style="dim white")
+        text.append(f"  {description}\n", style="dim")
 
         # URL
         text.append("\nURL: ", style="bold")
@@ -92,21 +90,22 @@ def info_command() -> None:
         # Package location
         if package_path:
             text.append("\nPackage Location: ", style="bold")
-            text.append(f"{package_path}\n", style="dim white")
+            text.append(f"{package_path}\n", style="dim")
 
         # Configuration paths
         text.append("\nConfiguration:\n", style="bold")
         text.append("  Config File: ", style="dim")
-        text.append(f"{config_file}\n", style="white")
+        text.append(f"{config_file}\n", style="default")
         text.append("  Log File: ", style="dim")
-        text.append(f"{log_file}\n", style="white")
+        text.append(f"{log_file}\n", style="default")
 
         # Display panel
         panel = Panel(
             text,
             title="[bold bright_blue]Ezpl Information[/bold bright_blue]",
-            border_style="bright_blue",
-            padding=(1, 2),
+            border_style="dim",
+            title_align="left",
+            padding=(0, 1),
         )
         console.print(panel)
 
@@ -116,26 +115,31 @@ def info_command() -> None:
             import rich
 
             try:
-                click_version = version("click")
+                typer_version = version("typer")
             except PackageNotFoundError:
-                click_version = "unknown"
+                typer_version = "unknown"
 
             deps_table = Table(
-                title="Dependencies", show_header=True, header_style="bold blue"
+                title="Dependencies",
+                show_header=True,
+                header_style="bold cyan",
+                box=box.ROUNDED,
+                border_style="dim",
+                title_justify="left",
+                title_style="bold",
             )
             deps_table.add_column("Package", style="cyan")
             deps_table.add_column("Version", style="green")
 
             deps_table.add_row("loguru", getattr(loguru, "__version__", "unknown"))
             deps_table.add_row("rich", getattr(rich, "__version__", "unknown"))
-            deps_table.add_row("click", click_version)
+            deps_table.add_row("typer", typer_version)
 
             console.print("\n")
             console.print(deps_table)
         except (ImportError, OSError, RuntimeError, ValueError) as e:
             console.print(f"[bold red]Error:[/bold red] {e}")
 
-    except click.ClickException:
-        raise
     except (OSError, RuntimeError, ValueError, TypeError, AttributeError) as e:
-        raise click.ClickException(str(e)) from e
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from e

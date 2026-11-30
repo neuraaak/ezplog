@@ -20,11 +20,11 @@ import sys
 import time
 from pathlib import Path
 
-# Add the parent directory to the path to import ezpl.
+# Add the parent directory to the path to import ezplog.
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 # Local imports
-from ezpl import Ezpl
+from ezplog import Ezpl
 
 # ///////////////////////////////////////////////////////////////
 # FUNCTIONS

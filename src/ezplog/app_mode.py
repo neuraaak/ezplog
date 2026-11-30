@@ -18,7 +18,7 @@ Simplest usage via Ezpl (recommended):
 Manual installation (for fine-grained control):
 
     import logging
-    from ezpl import InterceptHandler
+    from ezplog import InterceptHandler
 
     logging.basicConfig(handlers=[InterceptHandler()], level=logging.DEBUG, force=True)
 """
@@ -58,7 +58,7 @@ class InterceptHandler(logging.Handler):
 
     Example:
         >>> import logging
-        >>> from ezpl import Ezpl, InterceptHandler
+        >>> from ezplog import Ezpl, InterceptHandler
         >>> # Option 1 — automatic via Ezpl
         >>> ezpl = Ezpl(log_file="app.log", hook_logger=True)
         >>> # Option 2 — manual installation
