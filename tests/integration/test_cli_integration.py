@@ -31,7 +31,7 @@ import pytest
 from typer.testing import CliRunner
 
 # Local imports
-from ezplog import Ezpl, __version__
+from ezplog import Ezpl
 from ezplog.cli.main import cli
 from ezplog.cli.utils import UserEnvManager
 from ezplog.config import ConfigurationManager
@@ -89,16 +89,6 @@ class TestCLIWithEzpl:
             or "https://" in result.output.lower()
         )
         mocked_open.assert_called_once_with("https://neuraaak.github.io/ezplog/", new=2)
-
-    def test_should_display_info_when_info_command_is_invoked(
-        self, cli_runner: CliRunner
-    ) -> None:
-        """Test info command."""
-        result = cli_runner.invoke(cli, ["info"])
-        assert result.exit_code == 0
-        # Should display info about Ezpl
-        assert __version__ in result.output
-        assert "ezplog" in result.output
 
     def test_should_list_log_files_when_logs_list_command_is_invoked(
         self, cli_runner: CliRunner, temp_log_file: Path
@@ -239,8 +229,6 @@ class TestCLIConfigManagement:
         "config get",
         "config set",
         "config reset",
-        "version",
-        "info",
         "docs",
     ],
 )
