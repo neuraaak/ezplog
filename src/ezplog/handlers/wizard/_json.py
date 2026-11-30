@@ -86,7 +86,9 @@ class JsonMixin:
 
             # Display with optional title
             if title:
-                panel = Panel(rich_json, title=title, border_style="blue")
+                panel = Panel(
+                    rich_json, title=title, border_style="dim", title_align="left"
+                )
                 self._console.print(panel)
             else:
                 self._console.print(rich_json)
@@ -99,7 +101,12 @@ class JsonMixin:
                 )
                 if title:
                     self._console.print(
-                        Panel(fallback_msg, title=title, border_style="red")
+                        Panel(
+                            fallback_msg,
+                            title=title,
+                            border_style="dim red",
+                            title_align="left",
+                        )
                     )
                 else:
                     self._console.print(fallback_msg)

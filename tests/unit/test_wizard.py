@@ -23,12 +23,15 @@ from __future__ import annotations
 # Standard library imports
 import inspect
 import time
+from io import StringIO
 
 # Third-party imports
 import pytest
+from rich.console import Console
+from rich.text import Text
 
 # Local imports
-from ezplog import Ezpl
+from ezplog import Ezpl, RichWizard
 
 # ///////////////////////////////////////////////////////////////
 # TESTS
@@ -521,3 +524,46 @@ class TestErrorHandling:
         # Should handle gracefully
         wizard.json("{invalid json}")
         # Verify no exception raised
+
+
+def test_progress_and_log_prefixes_match() -> None:
+    console = Console(file=StringIO(), width=80, color_system=None)
+    wizard = RichWizard(console)
+    from ezplog.handlers.console import EzPrinter
+
+    printer = EzPrinter()
+    printer._console = console
+    with console.capture() as capture:
+        printer.system("operation")
+    prefix = Text.from_markup(wizard._progress_prefix).plain
+    assert capture.get().startswith(prefix + "operation")
+
+
+@pytest.mark.parametrize(
+    "method", ["panel", "info_panel", "success_panel", "error_panel", "warning_panel"]
+)
+def test_panels_keep_title_alignment_overrides(method: str) -> None:
+    console = Console(file=StringIO(), width=50, color_system=None)
+    wizard = RichWizard(console)
+    args = ("content",) if method == "panel" else ("Title", "content")
+    with console.capture() as capture:
+        getattr(wizard, method)(*args, title_align="right", width=40)
+    assert "content" in capture.get()
+    assert "error:" not in capture.get().lower()
+
+
+def test_table_style_overrides_remain_usable() -> None:
+    console = Console(file=StringIO(), width=50, color_system=None)
+    wizard = RichWizard(console)
+    with console.capture() as capture:
+        wizard.table(
+            [{"Name": "example"}],
+            title="Title",
+            box=None,
+            border_style="red",
+            title_justify="right",
+        )
+    output = capture.get()
+    assert "example" in output
+    assert "Table error" not in output
+    assert "\u2502" not in output

@@ -17,9 +17,11 @@ from __future__ import annotations
 # ///////////////////////////////////////////////////////////////
 # Third-party imports
 from rich.console import Console
+from rich.text import Text
 
 # Local imports
 from ...types import Pattern, get_pattern_color
+from ...types.enums.patterns import _PATTERN_PREFIX
 from ._json import JsonMixin
 from ._panels import PanelMixin
 from ._progress import ProgressMixin
@@ -61,12 +63,15 @@ class RichWizard(
             console: Rich Console instance to use for output
         """
         self._console = console
-        # Build prefix with Rich markup for progress bars (using SYSTEM pattern)
-        pattern_color = get_pattern_color(Pattern.SYSTEM)
-        self._progress_prefix = (
-            f"[{pattern_color}]• [bold {pattern_color}]{'SYSTEM'.ljust(8)}"
-            f"[/bold {pattern_color}][dim white]:: [/dim white]"
+        prefix = Text(
+            _PATTERN_PREFIX.format(
+                name=Pattern.SYSTEM.value,
+                separator="|" if self._console.options.ascii_only else "│",
+            )
         )
+        prefix.stylize(f"bold {get_pattern_color(Pattern.SYSTEM)}", 0, 8)
+        prefix.stylize("dim", 8)
+        self._progress_prefix = prefix.markup
 
     # ///////////////////////////////////////////////////////////////
     # REPRESENTATION METHODS

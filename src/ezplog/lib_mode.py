@@ -12,14 +12,14 @@ active once the host application initializes Ezpl.
 
 Recommended imports for library code:
 
-    from ezpl.lib_mode import get_logger, get_printer
+    from ezplog.lib_mode import get_logger, get_printer
 
 These imports are intentionally lightweight — no dependency on rich or loguru
 is triggered at import time. The lazy delegation happens at call time only.
 
 Usage pattern in a library:
 
-    from ezpl.lib_mode import get_logger, get_printer
+    from ezplog.lib_mode import get_logger, get_printer
 
     log = get_logger(__name__)       # stdlib Logger, silent by default
     printer = get_printer()          # lazy EzPrinter proxy, silent by default
@@ -241,7 +241,7 @@ class _LazyPrinter:
             real.print_table(data, title=title)
 
     def print_panel(
-        self, content: str, title: str | None = None, style: str = "blue"
+        self, content: str, title: str | None = None, style: str = "dim"
     ) -> None:
         """Display a panel (no-op if Ezpl not initialized)."""
         real = self._get_real()
@@ -351,7 +351,7 @@ def get_logger(name: str) -> logging.Logger:
         logging.Logger: A stdlib logger, passive by design.
 
     Example:
-        >>> from ezpl.lib_mode import get_logger
+        >>> from ezplog.lib_mode import get_logger
         >>> log = get_logger(__name__)
         >>> log.info("Service initialized")    # silent without host config
         >>> log.warning("Unexpected state")    # forwarded if intercepted
@@ -382,7 +382,7 @@ def get_printer() -> _LazyPrinter:
         _LazyPrinter: A lazy proxy implementing the full EzPrinter interface.
 
     Example:
-        >>> from ezpl.lib_mode import get_printer
+        >>> from ezplog.lib_mode import get_printer
         >>> printer = get_printer()
         >>> printer.success("Service ready")   # silent without host config
         >>> printer.info("Processing...")      # delegated once app initializes Ezpl
