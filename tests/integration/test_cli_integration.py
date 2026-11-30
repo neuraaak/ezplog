@@ -19,16 +19,23 @@ from __future__ import annotations
 # IMPORTS
 # ///////////////////////////////////////////////////////////////
 # Standard library imports
+import os
+import subprocess
+import sys
+import tomllib
 from pathlib import Path
 from unittest.mock import patch
 
 # Third-party imports
 import pytest
-from click.testing import CliRunner
+from typer.testing import CliRunner
 
 # Local imports
-from ezplog import Ezpl
+from ezplog import Ezpl, __version__
 from ezplog.cli.main import cli
+from ezplog.cli.utils import UserEnvManager
+from ezplog.config import ConfigurationManager
+from ezplog.config._defaults import DefaultConfiguration
 
 pytestmark = [pytest.mark.integration, pytest.mark.cli]
 
@@ -38,8 +45,13 @@ pytestmark = [pytest.mark.integration, pytest.mark.cli]
 
 
 @pytest.fixture
-def cli_runner():
-    """Create a Click CLI runner for testing."""
+def cli_runner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Create a Typer CLI runner for testing."""
+    monkeypatch.setattr(DefaultConfiguration, "CONFIG_FILE", tmp_path / "config.json")
+    monkeypatch.setattr(DefaultConfiguration, "LOG_DIR", tmp_path / "logs")
+    monkeypatch.setattr(
+        UserEnvManager, "_get_env_file_path", lambda _: tmp_path / ".env"
+    )
     return CliRunner()
 
 
@@ -85,7 +97,8 @@ class TestCLIWithEzpl:
         result = cli_runner.invoke(cli, ["info"])
         assert result.exit_code == 0
         # Should display info about Ezpl
-        assert "ezpl" in result.output.lower() or "info" in result.output.lower()
+        assert __version__ in result.output
+        assert "ezplog" in result.output
 
     def test_should_list_log_files_when_logs_list_command_is_invoked(
         self, cli_runner: CliRunner, temp_log_file: Path
@@ -208,3 +221,225 @@ class TestCLIConfigManagement:
             cli, ["config", "set", "log-level", "DEBUG", "printer-level", "INFO"]
         )
         assert result.exit_code != 0
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "",
+        "logs",
+        "config",
+        "logs view",
+        "logs search",
+        "logs stats",
+        "logs tail",
+        "logs list",
+        "logs clean",
+        "logs export",
+        "config get",
+        "config set",
+        "config reset",
+        "version",
+        "info",
+        "docs",
+    ],
+)
+@pytest.mark.parametrize("flag", ["--help", "-h"])
+def test_cli_help(cli_runner: CliRunner, command: str, flag: str) -> None:
+    result = cli_runner.invoke(cli, [*command.split(), flag])
+    assert result.exit_code == 0
+    assert "Usage:" in result.output
+    assert "--install-completion" not in result.output
+
+
+def test_cli_without_command(cli_runner: CliRunner) -> None:
+    result = cli_runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert "Welcome" in result.output
+    assert "Usage:" in result.output
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["logs", "view", "-f", "missing.log"],
+        ["logs", "stats", "--format", "invalid"],
+        ["logs", "export", "-F", "invalid"],
+        ["logs", "search"],
+        ["config", "set"],
+    ],
+)
+def test_cli_usage_errors(cli_runner: CliRunner, args: list[str]) -> None:
+    assert cli_runner.invoke(cli, args).exit_code == 2
+
+
+@pytest.mark.parametrize("command", ["stats", "export"])
+def test_cli_formats_ignore_case(
+    cli_runner: CliRunner, tmp_path: Path, command: str
+) -> None:
+    log_file = tmp_path / "case.log"
+    log_file.write_text(
+        "2024-01-01 10:00:00 | INFO       | test:main:1 - sample\n", encoding="utf-8"
+    )
+    args = ["logs", command, "-f", str(log_file), "-F"]
+    lower = cli_runner.invoke(cli, [*args, "json"])
+    upper = cli_runner.invoke(cli, [*args, "JSON"])
+    assert lower.exit_code == upper.exit_code == 0
+    assert lower.output == upper.output
+
+
+@pytest.mark.parametrize(
+    "answer,confirmed,removed",
+    [("n\n", False, False), ("y\n", False, True), ("", True, True)],
+)
+def test_cli_cleanup_confirmation(
+    cli_runner: CliRunner, tmp_path: Path, answer: str, confirmed: bool, removed: bool
+) -> None:
+    log_file = tmp_path / "clean.log"
+    log_file.write_text("sample", encoding="utf-8")
+    args = ["logs", "clean", "-f", str(log_file), "--size", "1"]
+    if confirmed:
+        args.append("-y")
+    result = cli_runner.invoke(cli, args, input=answer)
+    assert result.exit_code == 0
+    assert log_file.exists() is not removed
+
+
+@pytest.mark.parametrize(
+    "answer,confirmed,level",
+    [("n\n", False, "DEBUG"), ("y\n", False, "INFO"), ("", True, "INFO")],
+)
+def test_cli_reset_confirmation(
+    cli_runner: CliRunner, answer: str, confirmed: bool, level: str
+) -> None:
+    assert (
+        cli_runner.invoke(cli, ["config", "set", "log-level", "DEBUG"]).exit_code == 0
+    )
+    args = ["config", "reset"]
+    if confirmed:
+        args.append("-y")
+    assert cli_runner.invoke(cli, args, input=answer).exit_code == 0
+    assert ConfigurationManager().get("log-level") == level
+
+
+def test_cli_operational_error(cli_runner: CliRunner, tmp_path: Path) -> None:
+    log_file = tmp_path / "invalid-size.log"
+    log_file.write_text("sample", encoding="utf-8")
+    result = cli_runner.invoke(
+        cli, ["logs", "clean", "-f", str(log_file), "--size", "invalid", "-y"]
+    )
+    assert result.exit_code == 1
+    assert "Invalid size format" in result.output
+    assert log_file.exists()
+
+
+@pytest.mark.parametrize(
+    "args,code",
+    [(["-v"], 0), (["logs", "view"], 1), (["logs", "view", "-f", "missing.log"], 2)],
+)
+def test_console_entry_point(tmp_path: Path, args: list[str], code: int) -> None:
+    project = Path(__file__).resolve().parents[2]
+    metadata = tomllib.loads((project / "pyproject.toml").read_text(encoding="utf-8"))
+    assert metadata["project"]["scripts"]["ezpl"] == "ezplog.cli.main:main"
+    env = dict(
+        os.environ,
+        USERPROFILE=str(tmp_path),
+        APPDATA=str(tmp_path),
+        PYTHONIOENCODING="utf-8",
+    )
+    for key in list(env):
+        if key.startswith("EZPL_"):
+            del env[key]
+    result = subprocess.run(
+        [sys.executable, "-c", "from ezplog.cli.main import main; main()", *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        env=env,
+        check=False,
+    )
+    assert result.returncode == code, result.stderr
+    assert "Traceback" not in result.stderr
+
+
+def test_typer_does_not_show_locals() -> None:
+    assert cli.pretty_exceptions_enable is False
+    assert cli.pretty_exceptions_show_locals is False
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "cp1252"])
+def test_welcome_can_be_redirected(tmp_path: Path, encoding: str) -> None:
+    env = dict(
+        os.environ,
+        USERPROFILE=str(tmp_path),
+        APPDATA=str(tmp_path),
+        PYTHONIOENCODING=encoding,
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", "from ezplog.cli.main import main; main()"],
+        capture_output=True,
+        env=env,
+        check=False,
+    )
+    assert result.returncode == 0
+    assert "Welcome" in result.stdout.decode(encoding)
+    assert result.stderr == b""
+
+
+@pytest.mark.parametrize("command", ["set", "export", "clean"])
+def test_commands_are_safe_when_redirected_to_cp1252(
+    tmp_path: Path, command: str
+) -> None:
+    first = tmp_path / "first.log"
+    second = tmp_path / "second.log"
+    for log in (first, second):
+        log.write_text(
+            "2024-01-01 10:00:00 | INFO       | test:main:1 - sample\n",
+            encoding="utf-8",
+        )
+    output = tmp_path / "export.json"
+    commands = {
+        "set": ["config", "set", "log-level", "DEBUG"],
+        "export": ["logs", "export", "-f", str(first), "-o", str(output)],
+        "clean": ["logs", "clean", "--size", "1", "-y"],
+    }
+    env = dict(
+        os.environ,
+        USERPROFILE=str(tmp_path),
+        APPDATA=str(tmp_path),
+        EZPL_LOG_DIR=str(tmp_path),
+        PYTHONIOENCODING="cp1252",
+    )
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from ezplog.cli.main import main; main()",
+            *commands[command],
+        ],
+        capture_output=True,
+        env=env,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr.decode("cp1252")
+    assert result.stderr == b""
+    if command == "clean":
+        assert not first.exists() and not second.exists()
+    elif command == "export":
+        assert output.exists()
+
+
+def test_entry_point_preserves_interrupt_exit_code(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from importlib import import_module
+
+    module = import_module("ezplog.cli.main")
+
+    def interrupt() -> None:
+        raise SystemExit(130)
+
+    monkeypatch.setattr(module, "cli", interrupt)
+    with pytest.raises(SystemExit) as caught:
+        module.main()
+    assert caught.value.code == 1

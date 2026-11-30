@@ -18,6 +18,7 @@ from __future__ import annotations
 from typing import Any
 
 # Third-party imports
+from rich import box
 from rich.console import Console
 from rich.table import Table
 
@@ -61,6 +62,10 @@ class TableMixin:
             return
 
         try:
+            kwargs.setdefault("box", box.ROUNDED)
+            kwargs.setdefault("border_style", "dim")
+            kwargs.setdefault("title_justify", "left")
+            kwargs.setdefault("title_style", "bold")
             table = Table(title=title, show_header=show_header, **kwargs)
 
             # Determine columns from first element
@@ -99,6 +104,10 @@ class TableMixin:
             **kwargs: Additional Table arguments
         """
         try:
+            kwargs.setdefault("box", box.ROUNDED)
+            kwargs.setdefault("border_style", "dim")
+            kwargs.setdefault("title_justify", "left")
+            kwargs.setdefault("title_style", "bold")
             table = Table(title=title, show_header=show_header, **kwargs)
 
             # Add columns
@@ -140,6 +149,10 @@ class TableMixin:
             # Get columns from first row
             columns = list(data[0].keys())
 
+            kwargs.setdefault("box", box.ROUNDED)
+            kwargs.setdefault("border_style", "dim")
+            kwargs.setdefault("title_justify", "left")
+            kwargs.setdefault("title_style", "bold")
             table = Table(title=title, show_header=True, **kwargs)
 
             # Add columns
@@ -157,13 +170,13 @@ class TableMixin:
                     if column == status_column:
                         value_lower = value.lower()
                         if "success" in value_lower or "ok" in value_lower:
-                            row.append(f"✅ {value}")
+                            row.append(f"OK {value}")
                         elif "error" in value_lower or "fail" in value_lower:
-                            row.append(f"❌ {value}")
+                            row.append(f"FAIL {value}")
                         elif "warning" in value_lower:
-                            row.append(f"⚠️ {value}")
+                            row.append(f"WARN {value}")
                         else:
-                            row.append(f"ℹ️ {value}")
+                            row.append(f"INFO {value}")
                     else:
                         row.append(value)
                 table.add_row(*row)
@@ -185,16 +198,23 @@ class TableMixin:
             dependencies: Dictionary mapping tool names to versions
         """
         try:
-            table = Table(title="Dependencies", show_header=True)
+            table = Table(
+                title="Dependencies",
+                show_header=True,
+                box=box.ROUNDED,
+                border_style="dim",
+                title_justify="left",
+                title_style="bold",
+            )
             table.add_column("Tool", style="cyan", no_wrap=True)
             table.add_column("Version", style="green", no_wrap=True)
             table.add_column("Status", style="bold", no_wrap=True)
 
             for tool, version in dependencies.items():
                 if version:
-                    table.add_row(tool, version, "✅ Available")
+                    table.add_row(tool, version, "OK Available")
                 else:
-                    table.add_row(tool, "N/A", "❌ Missing")
+                    table.add_row(tool, "N/A", "FAIL Missing")
 
             self._console.print(table)
         except Exception as e:
@@ -213,7 +233,14 @@ class TableMixin:
             commands: list of command dictionaries with keys: command, description, category
         """
         try:
-            table = Table(title="Available Commands", show_header=True)
+            table = Table(
+                title="Available Commands",
+                show_header=True,
+                box=box.ROUNDED,
+                border_style="dim",
+                title_justify="left",
+                title_style="bold",
+            )
             table.add_column("Command", style="cyan", no_wrap=True)
             table.add_column("Description", style="green")
             table.add_column("Category", style="yellow", no_wrap=True)

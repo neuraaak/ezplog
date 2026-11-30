@@ -22,7 +22,10 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 # Third-party imports
-import click
+from typing import Annotated, Literal
+
+import typer
+from rich import box
 from rich.table import Table
 
 # Local imports
@@ -35,7 +38,7 @@ from ..utils._log_stats import LogStatistics
 # GLOBALS
 # ///////////////////////////////////////////////////////////////
 
-_HEADER_STYLE = "bold blue"
+_HEADER_STYLE = "bold cyan"
 
 # ///////////////////////////////////////////////////////////////
 # HELPER FUNCTIONS
@@ -53,7 +56,7 @@ def _get_log_file(file: Path | None) -> Path:
         Path to log file
 
     Raises:
-        click.ClickException: If file doesn't exist
+        ValueError: If file doesn't exist
     """
     if file:
         log_file = Path(file)
@@ -62,7 +65,7 @@ def _get_log_file(file: Path | None) -> Path:
         log_file = config_manager.get_log_file()
 
     if not log_file.exists():
-        raise click.ClickException(f"Log file not found: {log_file}")
+        raise ValueError(f"Log file not found: {log_file}")
 
     return log_file
 
@@ -106,13 +109,13 @@ def _parse_size(size_str: str) -> int:
                 value = float(size_str[: -len(unit)])
                 return int(value * multiplier)
             except ValueError as e:
-                raise click.ClickException(f"Invalid size format: {size_str}") from e
+                raise ValueError(f"Invalid size format: {size_str}") from e
 
     # Try to parse as bytes
     try:
         return int(size_str)
     except ValueError as e:
-        raise click.ClickException(f"Invalid size format: {size_str}") from e
+        raise ValueError(f"Invalid size format: {size_str}") from e
 
 
 # ///////////////////////////////////////////////////////////////
@@ -120,13 +123,9 @@ def _parse_size(size_str: str) -> int:
 # ///////////////////////////////////////////////////////////////
 
 
-@click.group(name="logs", help="📊 Manage and view log files")
-def logs_group() -> None:
-    """
-    Log file management commands.
-
-    View, search, analyze, and manage Ezpl log files.
-    """
+logs_group = typer.Typer(
+    name="logs", help="Manage and view log files", add_completion=False
+)
 
 
 def _follow_log(log_file: Path, parser: LogParser, level: str | None) -> None:
@@ -190,10 +189,16 @@ def _file_info_table(file_info: dict) -> Table:
         A renderable table
     """
     table = Table(
-        title="File Information", show_header=True, header_style=_HEADER_STYLE
+        title="File Information",
+        show_header=True,
+        header_style=_HEADER_STYLE,
+        box=box.ROUNDED,
+        border_style="dim",
+        title_justify="left",
+        title_style="bold",
     )
     table.add_column("Property", style="cyan")
-    table.add_column("Value", style="white")
+    table.add_column("Value", style="default")
 
     table.add_row("Path", file_info["file_path"])
     table.add_row(
@@ -227,6 +232,10 @@ def _level_counts_table(level_counts: dict[str, int]) -> Table:
         title="Level Distribution",
         show_header=True,
         header_style=_HEADER_STYLE,
+        box=box.ROUNDED,
+        border_style="dim",
+        title_justify="left",
+        title_style="bold",
     )
     table.add_column("Level", style="cyan")
     table.add_column("Count", style="green")
@@ -273,7 +282,7 @@ def _confirm_cleanup(files_to_delete: list[Path]) -> bool:
     for log_file in files_to_delete:
         console.print(f"  - {log_file}")
 
-    if click.confirm("\nAre you sure you want to delete these files?"):
+    if typer.confirm("\nAre you sure you want to delete these files?"):
         return True
 
     console.print("[yellow]Cleanup cancelled[/yellow]")
@@ -295,9 +304,9 @@ def _delete_log_files(files_to_delete: list[Path]) -> int:
         try:
             log_file.unlink()
             deleted_count += 1
-            console.print(f"[green]✓[/green] Deleted: {log_file}")
+            console.print(f"[green]OK[/green] Deleted: {log_file}")
         except OSError as e:
-            console.print(f"[red]✗[/red] Failed to delete {log_file}: {e}")
+            console.print(f"[red]FAIL[/red] Failed to delete {log_file}: {e}")
     return deleted_count
 
 
@@ -307,27 +316,30 @@ def _delete_log_files(files_to_delete: list[Path]) -> int:
 
 
 @logs_group.command(name="view", help="View log file contents")
-@click.option(
-    "--file",
-    "-f",
-    type=click.Path(exists=True, path_type=Path),
-    help="Path to log file (default: from config)",
-)
-@click.option("--lines", "-n", type=int, default=50, help="Number of lines to display")
-@click.option(
-    "--level",
-    "-l",
-    type=str,
-    help="Filter by log level (DEBUG, INFO, WARNING, ERROR, CRITICAL)",
-)
-@click.option(
-    "--follow",
-    "-F",
-    is_flag=True,
-    help="Follow log file (like tail -f)",
-)
 def view_command(
-    file: Path | None, lines: int, level: str | None, follow: bool
+    file: Annotated[
+        Path | None,
+        typer.Option(
+            "--file", "-f", exists=True, help="Path to log file (default: from config)"
+        ),
+    ] = None,
+    lines: Annotated[
+        int, typer.Option("--lines", "-n", help="Number of lines to display")
+    ] = 50,
+    level: Annotated[
+        str | None,
+        typer.Option(
+            "--level",
+            "-l",
+            help="Filter by log level (DEBUG, INFO, WARNING, ERROR, CRITICAL)",
+        ),
+    ] = None,
+    follow: Annotated[
+        bool,
+        typer.Option(
+            "--follow", "-F", help="Follow log file (like tail -f)", metavar=""
+        ),
+    ] = False,
 ) -> None:
     """
     View log file contents.
@@ -343,43 +355,31 @@ def view_command(
         else:
             _print_entries(parser, lines, level)
 
-    except click.ClickException:
-        raise
     except (OSError, ValueError) as e:
-        raise click.ClickException(str(e)) from e
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from e
 
 
 @logs_group.command(name="search", help="Search log entries")
-@click.option(
-    "--file",
-    "-f",
-    type=click.Path(exists=True, path_type=Path),
-    help="Path to log file (default: from config)",
-)
-@click.option(
-    "--pattern",
-    "-p",
-    type=str,
-    required=True,
-    help="Search pattern (regex supported)",
-)
-@click.option(
-    "--level",
-    "-l",
-    type=str,
-    help="Filter by log level",
-)
-@click.option(
-    "--case-sensitive",
-    "-c",
-    is_flag=True,
-    help="Case-sensitive search",
-)
 def search_command(
-    file: Path | None,
-    pattern: str,
-    level: str | None,
-    case_sensitive: bool,
+    pattern: Annotated[
+        str, typer.Option("--pattern", "-p", help="Search pattern (regex supported)")
+    ],
+    file: Annotated[
+        Path | None,
+        typer.Option(
+            "--file", "-f", exists=True, help="Path to log file (default: from config)"
+        ),
+    ] = None,
+    level: Annotated[
+        str | None, typer.Option("--level", "-l", help="Filter by log level")
+    ] = None,
+    case_sensitive: Annotated[
+        bool,
+        typer.Option(
+            "--case-sensitive", "-c", help="Case-sensitive search", metavar=""
+        ),
+    ] = False,
 ) -> None:
     """
     Search for log entries matching a pattern.
@@ -408,27 +408,29 @@ def search_command(
         for entry in results:
             console.print(entry.raw_line)
 
-    except click.ClickException:
-        raise
     except (OSError, ValueError) as e:
-        raise click.ClickException(str(e)) from e
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from e
 
 
 @logs_group.command(name="stats", help="Display log statistics")
-@click.option(
-    "--file",
-    "-f",
-    type=click.Path(exists=True, path_type=Path),
-    help="Path to log file (default: from config)",
-)
-@click.option(
-    "--format",
-    "-F",
-    type=click.Choice(["table", "json"], case_sensitive=False),
-    default="table",
-    help="Output format",
-)
-def stats_command(file: Path | None, format: str) -> None:
+def stats_command(
+    file: Annotated[
+        Path | None,
+        typer.Option(
+            "--file", "-f", exists=True, help="Path to log file (default: from config)"
+        ),
+    ] = None,
+    format: Annotated[
+        Literal["table", "json"],
+        typer.Option(
+            "--format",
+            "-F",
+            case_sensitive=False,
+            help="Output format",
+        ),
+    ] = "table",
+) -> None:
     """
     Display statistics about log files.
 
@@ -451,27 +453,29 @@ def stats_command(file: Path | None, format: str) -> None:
                 console.print("\n")
                 console.print(_level_counts_table(level_counts))
 
-    except click.ClickException:
-        raise
     except (OSError, ValueError) as e:
-        raise click.ClickException(str(e)) from e
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from e
 
 
 @logs_group.command(name="tail", help="Display last lines of log file")
-@click.option(
-    "--file",
-    "-f",
-    type=click.Path(exists=True, path_type=Path),
-    help="Path to log file (default: from config)",
-)
-@click.option("--lines", "-n", type=int, default=20, help="Number of lines to display")
-@click.option(
-    "--follow",
-    "-F",
-    is_flag=True,
-    help="Follow log file (like tail -f)",
-)
-def tail_command(file: Path | None, lines: int, follow: bool) -> None:
+def tail_command(
+    file: Annotated[
+        Path | None,
+        typer.Option(
+            "--file", "-f", exists=True, help="Path to log file (default: from config)"
+        ),
+    ] = None,
+    lines: Annotated[
+        int, typer.Option("--lines", "-n", help="Number of lines to display")
+    ] = 20,
+    follow: Annotated[
+        bool,
+        typer.Option(
+            "--follow", "-F", help="Follow log file (like tail -f)", metavar=""
+        ),
+    ] = False,
+) -> None:
     """
     Display the last lines of a log file.
 
@@ -496,20 +500,23 @@ def tail_command(file: Path | None, lines: int, follow: bool) -> None:
             for entry in entries:
                 console.print(entry.raw_line)
 
-    except click.ClickException:
-        raise
     except (OSError, ValueError) as e:
-        raise click.ClickException(str(e)) from e
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from e
 
 
 @logs_group.command(name="list", help="List log files")
-@click.option(
-    "--dir",
-    "-d",
-    type=click.Path(exists=True, path_type=Path),
-    help="Directory to search (default: from config)",
-)
-def list_command(dir: Path | None) -> None:
+def list_command(
+    dir: Annotated[
+        Path | None,
+        typer.Option(
+            "--dir",
+            "-d",
+            exists=True,
+            help="Directory to search (default: from config)",
+        ),
+    ] = None,
+) -> None:
     """
     List available log files.
 
@@ -536,10 +543,14 @@ def list_command(dir: Path | None) -> None:
             title=f"Log Files in {log_dir}",
             show_header=True,
             header_style=_HEADER_STYLE,
+            box=box.ROUNDED,
+            border_style="dim",
+            title_justify="left",
+            title_style="bold",
         )
         table.add_column("File", style="cyan")
         table.add_column("Size", style="green")
-        table.add_column("Modified", style="white")
+        table.add_column("Modified", style="default")
 
         for log_file in log_files:
             try:
@@ -556,39 +567,30 @@ def list_command(dir: Path | None) -> None:
 
         console.print(table)
 
-    except click.ClickException:
-        raise
     except (OSError, ValueError) as e:
-        raise click.ClickException(str(e)) from e
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from e
 
 
 @logs_group.command(name="clean", help="Clean old log files")
-@click.option(
-    "--file",
-    "-f",
-    type=click.Path(exists=True, path_type=Path),
-    help="Specific file to clean",
-)
-@click.option(
-    "--days",
-    "-d",
-    type=int,
-    help="Delete files older than N days",
-)
-@click.option(
-    "--size",
-    "-s",
-    type=str,
-    help="Delete files larger than SIZE (e.g., '100MB')",
-)
-@click.option(
-    "--confirm",
-    "-y",
-    is_flag=True,
-    help="Skip confirmation prompt",
-)
 def clean_command(
-    file: Path | None, days: int | None, size: str | None, confirm: bool
+    file: Annotated[
+        Path | None,
+        typer.Option("--file", "-f", exists=True, help="Specific file to clean"),
+    ] = None,
+    days: Annotated[
+        int | None, typer.Option("--days", "-d", help="Delete files older than N days")
+    ] = None,
+    size: Annotated[
+        str | None,
+        typer.Option(
+            "--size", "-s", help="Delete files larger than SIZE (e.g., '100MB')"
+        ),
+    ] = None,
+    confirm: Annotated[
+        bool,
+        typer.Option("--confirm", "-y", help="Skip confirmation prompt", metavar=""),
+    ] = False,
 ) -> None:
     """
     Clean old or large log files.
@@ -632,33 +634,33 @@ def clean_command(
         deleted_count = _delete_log_files(files_to_delete)
         console.print(f"\n[green]Deleted {deleted_count} file(s)[/green]")
 
-    except click.ClickException:
-        raise
     except (OSError, ValueError) as e:
-        raise click.ClickException(str(e)) from e
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from e
 
 
 @logs_group.command(name="export", help="Export log file")
-@click.option(
-    "--file",
-    "-f",
-    type=click.Path(exists=True, path_type=Path),
-    help="Path to log file (default: from config)",
-)
-@click.option(
-    "--format",
-    "-F",
-    type=click.Choice(["json", "csv", "txt"], case_sensitive=False),
-    default="json",
-    help="Export format",
-)
-@click.option(
-    "--output",
-    "-o",
-    type=click.Path(path_type=Path),
-    help="Output file path (default: stdout)",
-)
-def export_command(file: Path | None, format: str, output: Path | None) -> None:
+def export_command(
+    file: Annotated[
+        Path | None,
+        typer.Option(
+            "--file", "-f", exists=True, help="Path to log file (default: from config)"
+        ),
+    ] = None,
+    format: Annotated[
+        Literal["json", "csv", "txt"],
+        typer.Option(
+            "--format",
+            "-F",
+            case_sensitive=False,
+            help="Export format",
+        ),
+    ] = "json",
+    output: Annotated[
+        Path | None,
+        typer.Option("--output", "-o", help="Output file path (default: stdout)"),
+    ] = None,
+) -> None:
     """
     Export log file to different formats.
 
@@ -706,11 +708,10 @@ def export_command(file: Path | None, format: str, output: Path | None) -> None:
             output_path.parent.mkdir(parents=True, exist_ok=True)
             with open(output_path, "w", encoding="utf-8") as f:
                 f.write(content)
-            console.print(f"[green]✓[/green] Exported to {output_path}")
+            console.print(f"[green]OK[/green] Exported to {output_path}")
         else:
             console.print(content)
 
-    except click.ClickException:
-        raise
     except (OSError, ValueError) as e:
-        raise click.ClickException(str(e)) from e
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from e

@@ -24,12 +24,14 @@ from typing import Any
 # Third-party imports
 from rich.console import Console
 from rich.progress import Progress, SpinnerColumn, TextColumn
+from rich.table import Table
 from rich.text import Text
 
 # Local imports
 from ..core.exceptions import ValidationError
 from ..core.interfaces import IndentationManager, LoggingHandler
 from ..types.enums import LogLevel, Pattern, get_pattern_color
+from ..types.enums.patterns import _PATTERN_PREFIX
 from ..utils import safe_str_convert, sanitize_for_console
 from .wizard import RichWizard
 
@@ -322,7 +324,7 @@ class EzPrinter(LoggingHandler, IndentationManager):
         self, pattern: str | Pattern, message: Any, level: str = "INFO"
     ) -> None:
         """
-        Display a message with pattern format: • PATTERN :: message
+        Display a message with pattern format: PATTERN  │ message
 
         Args:
             pattern: Pattern name (string) or Pattern enum
@@ -349,27 +351,47 @@ class EzPrinter(LoggingHandler, IndentationManager):
             message = safe_str_convert(message)
             message = sanitize_for_console(message)
 
-            # Get pattern color
-            pattern_color = get_pattern_color(pattern_enum)
-            pattern_name = pattern_enum.value
+            prefix = Text(
+                _PATTERN_PREFIX.format(
+                    name=pattern_enum.value,
+                    separator="|" if self._console.options.ascii_only else "│",
+                )
+            )
+            prefix.stylize(f"bold {get_pattern_color(pattern_enum)}", 0, 8)
+            prefix.stylize("dim", 8)
+            indent = Text()
 
-            # Build text with pattern format: • PATTERN :: message
-            text = Text()
-            text.append("• ", style=pattern_color)
-            text.append(pattern_name.ljust(8), style=f"bold {pattern_color}")
-            text.append(":: ", style="dim white")
-
-            # Handle indentation - add it just before the message (after ":: ")
+            # Handle indentation - add it just before the message (after the label)
             indent_str = self.get_indent()
             if indent_str and indent_str != "~":
                 # Add indentation just before the message
-                text.append(indent_str, style="dim")
-                text.append(" ", style="dim")
+                indent.append(indent_str, style="dim")
+                indent.append(" ", style="dim")
 
             # Add the message
-            text.append(str(message), style="white")
+            text = Text(str(message))
 
-            self._console.print(text)
+            if (
+                "\n" not in message
+                and "\t" not in message
+                and prefix.cell_len + indent.cell_len + text.cell_len
+                <= self._console.width
+            ):
+                prefix.append_text(indent)
+                prefix.append_text(text)
+                self._console.print(prefix)
+                return
+
+            row = Table.grid(padding=0)
+            row.add_column(width=prefix.cell_len, no_wrap=True)
+            if indent:
+                row.add_column(width=indent.cell_len, no_wrap=True)
+            row.add_column(overflow="fold")
+            if indent:
+                row.add_row(prefix, indent, text)
+            else:
+                row.add_row(prefix, text)
+            self._console.print(row)
 
         except Exception as e:
             # Robust error handling: never raise exception
@@ -459,7 +481,7 @@ class EzPrinter(LoggingHandler, IndentationManager):
         self._wizard.table(data, title=title)
 
     def print_panel(
-        self, content: str, title: str | None = None, style: str = "blue"
+        self, content: str, title: str | None = None, style: str = "dim"
     ) -> None:
         """
         Display a panel using Rich (delegates to RichWizard).

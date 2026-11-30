@@ -878,7 +878,7 @@ class Ezpl:
             ValidationError: If initialization parameters are invalid
 
         Example:
-            >>> from ezpl import Ezpl, EzPrinter
+            >>> from ezplog import Ezpl, EzPrinter
             >>>
             >>> class CustomPrinter(EzPrinter):
             ...     def info(self, message):
@@ -982,7 +982,7 @@ class Ezpl:
                 (may be raised by the logger class constructor)
 
         Example:
-            >>> from ezpl import Ezpl, EzLogger
+            >>> from ezplog import Ezpl, EzLogger
             >>>
             >>> class CustomLogger(EzLogger):
             ...     def info(self, message):

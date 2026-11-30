@@ -16,7 +16,10 @@ from __future__ import annotations
 # IMPORTS
 # ///////////////////////////////////////////////////////////////
 # Third-party imports
-import click
+from typing import Annotated
+
+import typer
+from rich import box
 from rich.table import Table
 
 # Local imports
@@ -30,14 +33,9 @@ from ..utils._env_manager import UserEnvManager
 # ///////////////////////////////////////////////////////////////
 
 
-@click.group(name="config", help="⚙️  Manage Ezpl configuration")
-def config_group() -> None:
-    """
-    Configuration management commands.
-
-    Get, set, and reset Ezpl configuration with support for
-    user environment variables.
-    """
+config_group = typer.Typer(
+    name="config", help="Manage Ezpl configuration", add_completion=False
+)
 
 
 # ///////////////////////////////////////////////////////////////
@@ -46,14 +44,18 @@ def config_group() -> None:
 
 
 @config_group.command(name="get", help="Get configuration value(s)")
-@click.argument("key", required=False, type=str)
-@click.option(
-    "--show-env",
-    "-e",
-    is_flag=True,
-    help="Show environment variable names for each key",
-)
-def get_command(key: str | None, show_env: bool) -> None:
+def get_command(
+    key: Annotated[str | None, typer.Argument()] = None,
+    show_env: Annotated[
+        bool,
+        typer.Option(
+            "--show-env",
+            "-e",
+            help="Show environment variable names for each key",
+            metavar="",
+        ),
+    ] = False,
+) -> None:
     """
     Get configuration value(s).
 
@@ -89,10 +91,14 @@ def get_command(key: str | None, show_env: bool) -> None:
                 table = Table(
                     title="Ezpl Configuration",
                     show_header=True,
-                    header_style="bold blue",
+                    header_style="bold cyan",
+                    box=box.ROUNDED,
+                    border_style="dim",
+                    title_justify="left",
+                    title_style="bold",
                 )
                 table.add_column("Key", style="cyan", no_wrap=True)
-                table.add_column("Value", style="white")
+                table.add_column("Value", style="default")
                 table.add_column("Env Variable", style="dim")
 
                 for k, v in sorted(all_config.items()):
@@ -102,31 +108,38 @@ def get_command(key: str | None, show_env: bool) -> None:
                 table = Table(
                     title="Ezpl Configuration",
                     show_header=True,
-                    header_style="bold blue",
+                    header_style="bold cyan",
+                    box=box.ROUNDED,
+                    border_style="dim",
+                    title_justify="left",
+                    title_style="bold",
                 )
                 table.add_column("Key", style="cyan", no_wrap=True)
-                table.add_column("Value", style="white")
+                table.add_column("Value", style="default")
 
                 for k, v in sorted(all_config.items()):
                     table.add_row(k, str(v))
 
             console.print(table)
-    except click.ClickException:
-        raise
     except (FileOperationError, OSError, ValueError) as e:
-        raise click.ClickException(str(e)) from e
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from e
 
 
 @config_group.command(name="set", help="Set configuration value")
-@click.argument("key", type=str)
-@click.argument("value", type=str)
-@click.option(
-    "--env",
-    "-e",
-    is_flag=True,
-    help="Also set as user environment variable (uses predefined variable name)",
-)
-def set_command(key: str, value: str, env: bool) -> None:
+def set_command(
+    key: Annotated[str, typer.Argument()],
+    value: Annotated[str, typer.Argument()],
+    env: Annotated[
+        bool,
+        typer.Option(
+            "--env",
+            "-e",
+            help="Also set as user environment variable (uses predefined variable name)",
+            metavar="",
+        ),
+    ] = False,
+) -> None:
     """
     Set a configuration value.
 
@@ -142,12 +155,14 @@ def set_command(key: str, value: str, env: bool) -> None:
         available_keys = list(env_manager.CONFIG_TO_ENV.keys())
 
         if key not in available_keys:
-            console.print(f"[red]✗[/red] Invalid configuration key: [cyan]{key}[/cyan]")
+            console.print(
+                f"[red]FAIL[/red] Invalid configuration key: [cyan]{key}[/cyan]"
+            )
             console.print("\n[yellow]Available configuration keys:[/yellow]")
             for available_key in sorted(available_keys):
                 env_var_name = env_manager.CONFIG_TO_ENV[available_key]
                 console.print(
-                    f"  [cyan]{available_key:25}[/cyan] → [dim]{env_var_name}[/dim]"
+                    f"  [cyan]{available_key:25}[/cyan] -> [dim]{env_var_name}[/dim]"
                 )
             return
 
@@ -157,7 +172,7 @@ def set_command(key: str, value: str, env: bool) -> None:
         config_manager.save()
 
         console.print(
-            f"[green]✓[/green] Set [cyan]{key}[/cyan] = [white]{value}[/white]"
+            f"[green]OK[/green] Set [cyan]{key}[/cyan] = [white]{value}[/white]"
         )
 
         # Set environment variable if requested
@@ -165,26 +180,24 @@ def set_command(key: str, value: str, env: bool) -> None:
             env_var_name = env_manager.CONFIG_TO_ENV[key]
             if env_manager.set_user_env(key, value):
                 console.print(
-                    f"[green]✓[/green] Also set as user environment variable: [dim]{env_var_name}[/dim]"
+                    f"[green]OK[/green] Also set as user environment variable: [dim]{env_var_name}[/dim]"
                 )
             else:
                 console.print(
-                    f"[yellow]⚠[/yellow] Could not set environment variable '{env_var_name}' for '{key}'"
+                    f"[yellow]WARN[/yellow] Could not set environment variable '{env_var_name}' for '{key}'"
                 )
-    except click.ClickException:
-        raise
     except (FileOperationError, OSError, ValueError) as e:
-        raise click.ClickException(str(e)) from e
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from e
 
 
 @config_group.command(name="reset", help="Reset configuration to defaults")
-@click.option(
-    "--confirm",
-    "-y",
-    is_flag=True,
-    help="Skip confirmation prompt",
-)
-def reset_command(confirm: bool) -> None:
+def reset_command(
+    confirm: Annotated[
+        bool,
+        typer.Option("--confirm", "-y", help="Skip confirmation prompt", metavar=""),
+    ] = False,
+) -> None:
     """
     Reset configuration to default values.
 
@@ -192,7 +205,7 @@ def reset_command(confirm: bool) -> None:
     and remove all user environment variables.
     """
     try:
-        if not confirm and not click.confirm(
+        if not confirm and not typer.confirm(
             "Are you sure you want to reset all configuration to defaults?"
         ):
             console.print("[yellow]Reset cancelled[/yellow]")
@@ -205,9 +218,8 @@ def reset_command(confirm: bool) -> None:
         env_manager = UserEnvManager()
         env_manager.remove_all_user_env()
 
-        console.print("[green]✓[/green] Configuration reset to defaults")
-        console.print("[green]✓[/green] User environment variables removed")
-    except click.ClickException:
-        raise
+        console.print("[green]OK[/green] Configuration reset to defaults")
+        console.print("[green]OK[/green] User environment variables removed")
     except (FileOperationError, OSError, ValueError) as e:
-        raise click.ClickException(str(e)) from e
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from e

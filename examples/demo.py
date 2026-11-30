@@ -25,11 +25,11 @@ import sys
 import time
 from pathlib import Path
 
-# Add the parent directory to the path to import ezpl.
+# Add the parent directory to the path to import ezplog.
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 # Local imports
-from ezpl import Ezpl
+from ezplog import Ezpl
 
 # ///////////////////////////////////////////////////////////////
 # INITIALIZATION
@@ -77,7 +77,7 @@ printer.system("Checking the system...")
 printer.install("Installing the 'requests' dependency...")
 printer.detect("Detecting Python 3.11.3")
 printer.config("Configuration loaded from ~/.ezpl/config.json")
-printer.deps("Checking dependencies: rich, loguru, click")
+printer.deps("Checking dependencies: rich, loguru, typer")
 
 # ///////////////////////////////////////////////////////////////
 # SECTION 3: RICH FEATURES - PANELS
@@ -128,7 +128,7 @@ wizard.status_table("Service status", status_data, status_column="Status")
 # Dependency table (takes a dict, not a list)
 deps_dict = {
     "requests": "2.31.0",
-    "click": "8.1.0",
+    "typer": "0.29.3",
     "rich": "13.7.0",
 }
 wizard.dependency_table(deps_dict)
@@ -206,7 +206,7 @@ with wizard.file_download_progress("large_file.zip", 1024000) as (progress, task
 
 # Dependency progress
 print("\nDependency progress:")
-dependencies = ["requests", "click", "rich", "loguru"]
+dependencies = ["requests", "typer", "rich", "loguru"]
 for progress, task, _dep in wizard.dependency_progress(dependencies):
     progress.advance(task)
     time.sleep(0.1)

@@ -234,11 +234,11 @@ class TestPatternColors:
         """Test get_pattern_color() function."""
         color = get_pattern_color(Pattern.SUCCESS)
         assert isinstance(color, str)
-        assert color == "bright_green"
+        assert color == "green"
 
         color = get_pattern_color(Pattern.ERROR)
         assert isinstance(color, str)
-        assert color == "bright_red"
+        assert color == "red"
 
     def test_should_return_non_empty_string_for_every_pattern_when_get_pattern_color_is_called(
         self,
@@ -255,11 +255,11 @@ class TestPatternColors:
         """Test get_pattern_color_by_name() function."""
         color = get_pattern_color_by_name("SUCCESS")
         assert isinstance(color, str)
-        assert color == "bright_green"
+        assert color == "green"
 
         color = get_pattern_color_by_name("error")
         assert isinstance(color, str)
-        assert color == "bright_red"
+        assert color == "red"
 
     def test_should_return_same_color_regardless_of_case_when_get_pattern_color_by_name_is_called(
         self,

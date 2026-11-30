@@ -7,7 +7,7 @@
 Pattern definitions for Ezpl logging framework.
 
 This module defines contextual patterns for enhanced console output with the format:
-• PATTERN :: message
+PATTERN  │ message
 """
 
 from __future__ import annotations
@@ -53,21 +53,23 @@ class Pattern(Enum):
 # ///////////////////////////////////////////////////////////////
 
 # Color mapping for patterns (Rich color names)
+_PATTERN_PREFIX = "{name:<8} {separator} "
+
 PATTERN_COLORS: dict[Pattern, str] = {
     # Main patterns
     Pattern.TRACE: "dim cyan",  # ⚪ Trace (dimmed)
-    Pattern.SUCCESS: "bright_green",  # 🟢 Success
-    Pattern.ERROR: "bright_red",  # 🔴 Error
-    Pattern.WARN: "bright_yellow",  # 🟡 Warning
-    Pattern.TIP: "bright_magenta",  # 🟣 Tip
-    Pattern.DEBUG: "dim white",  # ⚪ Debug (dimmed)
-    Pattern.INFO: "bright_blue",  # 🔵 Info
+    Pattern.SUCCESS: "green",  # 🟢 Success
+    Pattern.ERROR: "red",  # 🔴 Error
+    Pattern.WARN: "yellow",  # 🟡 Warning
+    Pattern.TIP: "magenta",  # 🟣 Tip
+    Pattern.DEBUG: "dim",  # ⚪ Debug (dimmed)
+    Pattern.INFO: "cyan",  # 🔵 Info
     # System patterns
-    Pattern.SYSTEM: "bright_blue",  # 🔵 System operations
-    Pattern.INSTALL: "bright_green",  # 🟢 Installation
-    Pattern.DETECT: "bright_blue",  # 🔵 Detection/Analysis
-    Pattern.CONFIG: "bright_green",  # 🟢 Configuration
-    Pattern.DEPS: "bright_cyan",  # 🔵 Dependencies
+    Pattern.SYSTEM: "cyan",  # 🔵 System operations
+    Pattern.INSTALL: "green",  # 🟢 Installation
+    Pattern.DETECT: "cyan",  # 🔵 Detection/Analysis
+    Pattern.CONFIG: "green",  # 🟢 Configuration
+    Pattern.DEPS: "cyan",  # 🔵 Dependencies
 }
 
 # ///////////////////////////////////////////////////////////////

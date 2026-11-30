@@ -4,7 +4,7 @@ Build a working ezplog setup in less than 5 minutes.
 
 ## 🔧 Prerequisites
 
-- Python 3.11 or higher
+- Python 3.13 or higher
 - A project where you can run Python scripts
 
 ## 📝 Steps

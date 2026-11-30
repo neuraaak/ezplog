@@ -51,7 +51,7 @@ class PanelMixin:
         self,
         content: Any,
         title: str | None = None,
-        border_style: str = "blue",
+        border_style: str = "dim",
         width: int | None = None,
         **kwargs,
     ) -> None:
@@ -70,7 +70,12 @@ class PanelMixin:
                 content = safe_str_convert(content)
 
             panel = Panel(
-                content, title=title, border_style=border_style, width=width, **kwargs
+                content,
+                title=title,
+                border_style=border_style,
+                width=width,
+                title_align=kwargs.pop("title_align", "left"),
+                **kwargs,
             )
             self._console.print(panel)
         except Exception as e:
@@ -83,8 +88,8 @@ class PanelMixin:
         self,
         title: str,
         content: str,
-        style: str = "cyan",
-        border_style: str = "cyan",
+        style: str = "none",
+        border_style: str = "dim cyan",
         width: int | None = None,
         **kwargs,
     ) -> None:
@@ -103,9 +108,10 @@ class PanelMixin:
             text = Text(content, style=style)
             panel = Panel(
                 Align(text, align="left"),
-                title=f"ℹ️ {title}",
+                title=f"Info · {title}",
                 border_style=border_style,
                 width=width,
+                title_align=kwargs.pop("title_align", "left"),
                 **kwargs,
             )
             self._console.print(panel)
@@ -119,7 +125,7 @@ class PanelMixin:
         self,
         title: str,
         content: str,
-        border_style: str = "green",
+        border_style: str = "dim green",
         width: int | None = None,
         **kwargs,
     ) -> None:
@@ -134,12 +140,13 @@ class PanelMixin:
             **kwargs: Additional Panel arguments
         """
         try:
-            text = Text(content, style="green")
+            text = Text(content)
             panel = Panel(
                 Align(text, align="left"),
-                title=f"✅ {title}",
+                title=f"Success · {title}",
                 border_style=border_style,
                 width=width,
+                title_align=kwargs.pop("title_align", "left"),
                 **kwargs,
             )
             self._console.print(panel)
@@ -155,7 +162,7 @@ class PanelMixin:
         self,
         title: str,
         content: str,
-        border_style: str = "red",
+        border_style: str = "dim red",
         width: int | None = None,
         **kwargs,
     ) -> None:
@@ -170,12 +177,13 @@ class PanelMixin:
             **kwargs: Additional Panel arguments
         """
         try:
-            text = Text(content, style="red")
+            text = Text(content)
             panel = Panel(
                 Align(text, align="left"),
-                title=f"❌ {title}",
+                title=f"Error · {title}",
                 border_style=border_style,
                 width=width,
+                title_align=kwargs.pop("title_align", "left"),
                 **kwargs,
             )
             self._console.print(panel)
@@ -189,7 +197,7 @@ class PanelMixin:
         self,
         title: str,
         content: str,
-        border_style: str = "yellow",
+        border_style: str = "dim yellow",
         width: int | None = None,
         **kwargs,
     ) -> None:
@@ -204,12 +212,13 @@ class PanelMixin:
             **kwargs: Additional Panel arguments
         """
         try:
-            text = Text(content, style="yellow")
+            text = Text(content)
             panel = Panel(
                 Align(text, align="left"),
-                title=f"⚠️ {title}",
+                title=f"Warning · {title}",
                 border_style=border_style,
                 width=width,
+                title_align=kwargs.pop("title_align", "left"),
                 **kwargs,
             )
             self._console.print(panel)
@@ -226,7 +235,7 @@ class PanelMixin:
         step: str,
         description: str,
         status: str = "pending",
-        border_style: str = "blue",
+        border_style: str = "dim",
         width: int | None = None,
         **kwargs,
     ) -> None:
@@ -243,24 +252,25 @@ class PanelMixin:
         """
         try:
             if status == "success":
-                icon = "✅"
+                icon = "Success"
                 style = "green"
             elif status == "error":
-                icon = "❌"
+                icon = "Error"
                 style = "red"
             elif status == "warning":
-                icon = "⚠️"
+                icon = "Warning"
                 style = "yellow"
             else:
-                icon = "⏳"
+                icon = "Pending"
                 style = "blue"
 
-            text = Text(description, style=style)
+            text = Text(description)
             panel = Panel(
                 Align(text, align="left"),
-                title=f"{icon} {step}",
+                title=Text(f"{icon} · {step}", style=style),
                 border_style=border_style,
                 width=width,
+                title_align=kwargs.pop("title_align", "left"),
                 **kwargs,
             )
             self._console.print(panel)

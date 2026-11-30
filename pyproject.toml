@@ -14,7 +14,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ezplog"
-version = "2.3.4"
+version = "2.4.0"
 description = "Modern Python logging framework with Rich console output and loguru file logging, featuring advanced display capabilities, configuration management, and a simple typed API."
 readme = "README.md"
 requires-python = ">=3.13"
@@ -42,7 +42,7 @@ classifiers = [
 dependencies = [
     "loguru>=0.7.2", # Advanced file logging with rotation, retention, compression
     "rich>=13.0.0",  # Rich console rendering with colors, panels, tables, progress bars
-    "click>=8.0.0",  # CLI framework for user commands
+    "typer>=0.29.3", # Typed CLI commands with Rich help
 ]
 
 # ///////////////////////////////////////////////////////////////
@@ -115,7 +115,7 @@ PyPI = "https://pypi.org/project/ezplog/"
 # ///////////////////////////////////////////////////////////////
 
 [project.scripts]
-ezpl = "ezplog.cli.main:cli"
+ezpl = "ezplog.cli.main:main"
 
 # ///////////////////////////////////////////////////////////////
 # ⚡ POE TASKS
@@ -165,10 +165,13 @@ default_item_type = "ref"
 # ///////////////////////////////////////////////////////////////
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/ezplog", "src/ezpl"]
+packages = ["src/ezplog"]
 
 [tool.hatch.build.targets.sdist]
 exclude = [
+    ".shared-session",
+    ".remember",
+    ".claude",
     "tests",
     "docs",
     "examples",
@@ -408,8 +411,6 @@ omit = [
     "_temp/*",
     # CLI entry points: tested via e2e/smoke tests, not unit tests
     "src/ezplog/cli/*",
-    # Shim retro compatibility layer: tested indirectly via core and handlers tests, not directly
-    "src/ezpl/*",
 ]
 
 [tool.coverage.report]

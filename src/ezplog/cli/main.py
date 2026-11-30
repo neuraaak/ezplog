@@ -16,7 +16,9 @@ from __future__ import annotations
 # IMPORTS
 # ///////////////////////////////////////////////////////////////
 # Third-party imports
-import click
+from typing import Annotated
+
+import typer
 from rich.panel import Panel
 from rich.text import Text
 
@@ -30,22 +32,38 @@ from .commands import _config, _docs, _info, _logs, _version
 # ///////////////////////////////////////////////////////////////
 
 
-@click.group(
+cli = typer.Typer(
     name="ezpl",
     invoke_without_command=True,
     context_settings={"help_option_names": ["-h", "--help"]},
+    add_completion=False,
+    pretty_exceptions_enable=False,
+    pretty_exceptions_show_locals=False,
 )
-@click.version_option(
-    __version__,
-    "-v",
-    "--version",
-    prog_name="Ezpl CLI",
-    message="%(prog)s version %(version)s",
-)
-@click.pass_context
-def cli(ctx: click.Context) -> None:
+
+
+def _version_callback(value: bool) -> None:
+    if value:
+        typer.echo(f"Ezpl CLI version {__version__}")
+        raise typer.Exit()
+
+
+def _cli_callback(
+    ctx: typer.Context,
+    _version: Annotated[
+        bool,
+        typer.Option(
+            "--version",
+            "-v",
+            callback=_version_callback,
+            is_eager=True,
+            help="Show the version and exit.",
+            metavar="",
+        ),
+    ] = False,
+) -> None:
     """
-    🚀 Ezpl CLI - Modern Python Logging Framework
+    Ezpl CLI - Modern Python Logging Framework
 
     Command-line interface for managing Ezpl logging configuration,
     viewing logs, and performing various operations.
@@ -55,27 +73,30 @@ def cli(ctx: click.Context) -> None:
     # If no subcommand is invoked, display the welcome screen and help
     if ctx.invoked_subcommand is None:
         _display_welcome()
-        click.echo(ctx.get_help())
+        typer.echo(ctx.get_help())
+
+
+cli.callback()(_cli_callback)
 
 
 def _display_welcome() -> None:
     """Display welcome message with Rich."""
     try:
         welcome_text = Text()
-        welcome_text.append("🚀 ", style="bold bright_green")
-        welcome_text.append("Ezpl CLI", style="bold bright_blue")
-        welcome_text.append(" - Modern Python Logging Framework", style="dim white")
+        welcome_text.append("Ezpl CLI", style="bold cyan")
+        welcome_text.append("\nModern Python Logging Framework", style="dim")
 
         panel = Panel(
             welcome_text,
-            title="[bold bright_blue]Welcome[/bold bright_blue]",
-            border_style="bright_blue",
-            padding=(1, 2),
+            title="Welcome",
+            title_align="left",
+            border_style="dim",
+            padding=(0, 1),
         )
         console.print(panel)
     except (OSError, RuntimeError, ValueError):
         # Fallback if Rich is not available
-        click.echo("🚀 Ezpl CLI - Modern Python Logging Framework")
+        typer.echo("Ezpl CLI - Modern Python Logging Framework")
 
 
 # ///////////////////////////////////////////////////////////////
@@ -84,11 +105,11 @@ def _display_welcome() -> None:
 
 
 # Register commands and groups
-cli.add_command(_logs.logs_group)
-cli.add_command(_config.config_group)
-cli.add_command(_version.version_command)
-cli.add_command(_info.info_command)
-cli.add_command(_docs.docs_command)
+cli.add_typer(_logs.logs_group, name="logs")
+cli.add_typer(_config.config_group, name="config")
+cli.command("docs", help="Open the online documentation")(_docs.docs_command)
+cli.command("info", help="Display package information")(_info.info_command)
+cli.command("version", help="Display version information")(_version.version_command)
 
 
 # ///////////////////////////////////////////////////////////////
@@ -104,9 +125,11 @@ def main() -> None:
     """
     try:
         cli()
-    except click.ClickException as e:
-        e.show()
-        raise SystemExit(e.exit_code) from e
+    except SystemExit as e:
+        if e.code == 130:
+            console.print("\n[yellow]Interrupted by user[/yellow]")
+            raise SystemExit(1) from e
+        raise
     except KeyboardInterrupt as e:
         console.print("\n[yellow]Interrupted by user[/yellow]")
         raise SystemExit(1) from e

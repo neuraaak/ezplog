@@ -248,7 +248,8 @@ class DynamicLayeredProgress:
             layer_style = "bold " + layer_style if layer_style != "default" else "bold"
         elif self._has_main_layer and layer_type != "main":
             # Sub-layer: add indentation and use softer colors
-            layer_desc = f"  ├─ {layer_desc}"
+            branch = "|-" if self._console.options.ascii_only else "├─"
+            layer_desc = f"  {branch} {layer_desc}"
 
         if not self._progress:
             return -1
@@ -564,7 +565,7 @@ class DynamicLayeredProgress:
             # Update with error styling using Rich Text objects
             task = self._get_task(task_id)
             if task is not None:
-                error_description = f"[red]❌ {task.description}[/]"
+                error_description = f"[red]{task.description}[/]"
                 error_details = f"[red]Error: {error}[/]"
 
                 self._progress.update(
@@ -776,7 +777,7 @@ class DynamicProgressMixin:
                 emergency_msg = progress_bar.get_emergency_message()
                 if emergency_msg:
                     self._console.print(
-                        f"\n[bold red]🚨 EMERGENCY STOP: {emergency_msg}[/bold red]"
+                        f"\n[bold red]EMERGENCY STOP: {emergency_msg}[/bold red]"
                     )
 
 

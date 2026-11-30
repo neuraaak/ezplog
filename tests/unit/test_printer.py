@@ -22,11 +22,16 @@ from __future__ import annotations
 # IMPORTS
 # ///////////////////////////////////////////////////////////////
 # Third-party imports
+import re
+from io import StringIO
+
 import pytest
+from rich.console import Console
 
 # Local imports
 from ezplog import Ezpl
 from ezplog.handlers.console import EzPrinter
+from ezplog.lib_mode import get_printer
 from ezplog.types import Pattern
 
 # ///////////////////////////////////////////////////////////////
@@ -558,3 +563,102 @@ def test_error_without_exc_info_has_no_traceback(capsys):
     out = capsys.readouterr().out
     assert "cle manquante" in out
     assert "KeyError" not in out
+
+
+@pytest.mark.parametrize("width", [40, 80, 120])
+@pytest.mark.parametrize("indent", [0, 1, 2])
+@pytest.mark.parametrize("no_color", [False, True])
+def test_rendering_aligns_wrapped_and_multiline_messages(
+    width: int, indent: int, no_color: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    if no_color:
+        monkeypatch.setenv("NO_COLOR", "1")
+    else:
+        monkeypatch.delenv("NO_COLOR", raising=False)
+    stream = StringIO()
+    console = Console(
+        file=stream,
+        width=width,
+        height=25,
+        legacy_windows=False,
+        record=True,
+        force_terminal=True,
+        color_system="standard",
+    )
+    printer = EzPrinter()
+    printer._console = console
+    for _ in range(indent):
+        printer.add_indent()
+    printer.info("first line\n" + "word " * 35)
+    lines = console.export_text().splitlines()
+    offset = 11 + (indent * 3 + 2 if indent else 0)
+    assert lines[0].startswith("INFO     \u2502 ")
+    assert lines[0].index("first line") == offset
+    assert len(lines) > 2
+    assert all(line.startswith(" " * offset) for line in lines[1:])
+    assert all(len(line) <= width for line in lines)
+    if no_color:
+        codes = re.findall(r"\x1b\[([0-9;]*)m", stream.getvalue())
+        assert all(set(code.split(";")) <= {"", "0", "1", "2"} for code in codes)
+
+
+def test_rendering_preserves_literal_markup_and_sanitizes_controls() -> None:
+    stream = StringIO()
+    printer = EzPrinter()
+    printer._console = Console(file=stream, width=120, color_system=None)
+    printer.info("[red]literal[/red] C:\\logs\\app.log\x00\u2603")
+    output = stream.getvalue()
+    assert "[red]literal[/red]" in output
+    assert "C:\\logs\\app.log" in output
+    assert "\u2603" in output
+    assert "\x00" not in output
+    assert "\x1b[" not in output
+
+
+def test_rendering_uses_ascii_prefix_for_legacy_encoding() -> None:
+    import io
+
+    buffer = io.BytesIO()
+    stream = io.TextIOWrapper(buffer, encoding="cp1252")
+    printer = EzPrinter()
+    printer._console = Console(file=stream, color_system=None)
+    printer.info("legacy output")
+    stream.flush()
+    assert "INFO     | legacy output" in buffer.getvalue().decode("cp1252")
+
+
+def test_short_messages_use_direct_rendering_without_trailing_spaces(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    stream = StringIO()
+    printer = EzPrinter()
+    printer._console = Console(file=stream, width=80, height=25, color_system=None)
+
+    def unexpected_grid(*_args, **_kwargs):
+        raise RuntimeError("Short messages should not allocate a grid")
+
+    monkeypatch.setattr("ezplog.handlers.console.Table.grid", unexpected_grid)
+    printer.success("ready")
+    assert stream.getvalue().rstrip("\r\n") == "SUCCESS  \u2502 ready"
+
+
+def test_library_panel_matches_application_default(temp_log_file) -> None:
+    host = Ezpl(log_file=temp_log_file)
+    stream = StringIO()
+    console = Console(
+        file=stream,
+        width=60,
+        height=25,
+        legacy_windows=False,
+        force_terminal=True,
+        color_system="standard",
+        no_color=False,
+    )
+    printer = host.get_printer()
+    printer._wizard._console = console
+    printer.print_panel("content", title="Panel")
+    application_output = stream.getvalue()
+    stream.seek(0)
+    stream.truncate(0)
+    get_printer().print_panel("content", title="Panel")
+    assert stream.getvalue() == application_output

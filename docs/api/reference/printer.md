@@ -2,6 +2,20 @@
 
 Rich console printer handler.
 
+## Console output
+
+Labels and indentation convey the meaning of each message. Labels are aligned
+beside a dim separator and multiline messages wrap beneath their text:
+
+```text
+INFO     │ Application started
+SUCCESS  │ Ready
+```
+
+The separator falls back to `|` for legacy terminal encodings. Message text uses
+the terminal's default foreground color; `NO_COLOR` is respected. Panels and
+tables use quieter borders, and explicit Rich style overrides remain available.
+
 ## 🔍 API
 
 ::: ezplog.handlers.console.EzPrinter

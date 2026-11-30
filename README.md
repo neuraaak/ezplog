@@ -15,6 +15,9 @@
 
 **ezplog** is a modern Python logging framework combining Rich console rendering and loguru file logging with an explicit app/lib compatibility model.
 
+> **2.4 update:** import from `ezplog` instead of `ezpl`.
+> The CLI now uses Typer, and console rendering has been refreshed.
+
 ## 📦 Installation
 
 ```bash
@@ -141,7 +144,7 @@ See **[Development Guide](https://neuraaak.github.io/ezplog/guides/development/)
 
 - **rich>=13.0.0** – Beautiful console output and formatting
 - **loguru>=0.7.2** – Modern and powerful file logging
-- **click>=8.0.0** – CLI framework
+- **typer>=0.29.3** – Typed CLI with Rich help
 
 ## 🔧 Quick API Reference
 
