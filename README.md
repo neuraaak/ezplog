@@ -142,9 +142,9 @@ See **[Development Guide](https://neuraaak.github.io/ezplog/guides/development/)
 
 ## 📦 Dependencies
 
-- **rich>=13.0.0** – Beautiful console output and formatting
-- **loguru>=0.7.2** – Modern and powerful file logging
-- **typer>=0.29.3** – Typed CLI with Rich help
+- **rich>=14.0,<16** – Beautiful console output and formatting
+- **loguru>=0.8.0,<0.9** – Modern and powerful file logging
+- **typer>=0.29.3,<0.30** – Typed CLI with Rich help
 
 ## 🔧 Quick API Reference
 
