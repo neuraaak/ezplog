@@ -62,9 +62,9 @@ ezpl.get_printer().success("Ready")  # (2)!
 ## 📋 Requirements
 
 - Python >= 3.13
-- `rich >= 13.0.0`
-- `loguru >= 0.7.2`
-- `typer >= 0.29.3`
+- `rich >= 14.0, < 16`
+- `loguru >= 0.8.0, < 0.9`
+- `typer >= 0.29.3, < 0.30`
 
 ## ⚖️ License
 
