@@ -100,6 +100,11 @@ class EzPrinter(LoggingHandler, IndentationManager):
     # ///////////////////////////////////////////////////////////////
 
     @property
+    def console(self) -> Console:
+        """Return the Rich console used by this printer and its wizard."""
+        return self._console
+
+    @property
     def level(self) -> str:
         """Return the current logging level."""
         return self._level
