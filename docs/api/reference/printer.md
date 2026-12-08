@@ -16,6 +16,26 @@ The separator falls back to `|` for legacy terminal encodings. Message text uses
 the terminal's default foreground color; `NO_COLOR` is respected. Panels and
 tables use quieter borders, and explicit Rich style overrides remain available.
 
+## Rich console access
+
+`printer.console` is a read-only property returning the same `rich.console.Console`
+used by the printer and its wizard. Use it for Rich renderables or integrations
+that need a console, without accessing private attributes:
+
+```python
+from ezplog import Ezpl
+from rich.panel import Panel
+
+printer = Ezpl().get_printer()
+printer.console.print(Panel("Ready", title="Application"))
+```
+
+Subclasses of `EzPrinter` inherit this property. Direct console calls use Rich's
+output behavior and bypass ezplog's log-level filtering, labels and indentation.
+The property does not create or replace a console, or initialize application
+logging; obtain the concrete printer from an initialized `Ezpl` application or
+construct `EzPrinter` directly.
+
 ## 🔍 API
 
 ::: ezplog.handlers.console.EzPrinter

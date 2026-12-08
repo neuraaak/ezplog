@@ -662,3 +662,45 @@ def test_library_panel_matches_application_default(temp_log_file) -> None:
     stream.truncate(0)
     get_printer().print_panel("content", title="Panel")
     assert stream.getvalue() == application_output
+
+
+class TestConsoleAccessor:
+    def test_should_share_console_with_printer_output_and_wizard(self) -> None:
+        printer = EzPrinter()
+        console = printer.console
+        assert isinstance(console, Console)
+        assert printer.console is console
+        with console.capture() as captured:
+            printer.info("printer output")
+            printer.wizard.panel("wizard output")
+        output = captured.get()
+        assert "printer output" in output
+        assert "wizard output" in output
+
+    def test_should_reject_console_assignment(self) -> None:
+        printer = EzPrinter()
+        with pytest.raises(AttributeError):
+            printer.console = Console()
+
+    def test_should_support_inherited_console_for_rich_integrations(self) -> None:
+        from rich.panel import Panel
+        from rich.table import Table
+
+        from ezplog import RichWizard
+
+        class ApplicationPrinter(EzPrinter):
+            def print_header(self, title: str) -> None:
+                self.console.print(title)
+
+        printer = ApplicationPrinter()
+        table = Table("Name")
+        table.add_row("application")
+        wizard = RichWizard(printer.console)
+        with printer.console.capture() as captured:
+            printer.print_header("Command header")
+            printer.console.print(table)
+            printer.console.print(Panel("Panel content"))
+            wizard.panel("Shared wizard")
+        output = captured.get()
+        for text in ["Command header", "application", "Panel content", "Shared wizard"]:
+            assert text in output
