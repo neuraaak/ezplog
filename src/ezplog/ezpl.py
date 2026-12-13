@@ -12,7 +12,7 @@ from __future__ import annotations
 import sys
 import threading
 import warnings
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -179,131 +179,33 @@ class Ezpl:
             with cls._lock:
                 # Check again after acquiring lock (double-checked locking)
                 if cls._instance is None:
-                    # Initialize configuration manager
                     cls._config_manager = ConfigurationManager()
-
-                    # Determine configuration values with priority: arg > env > config file > default
-                    # Helper function to get value with priority order
-                    def get_config_value(
-                        arg_value, config_key: str, getter_method
-                    ) -> Any:
-                        """
-                        Get configuration value with priority: arg > env > config file > default
-
-                        Args:
-                            arg_value: Value from argument (can be None)
-                            config_key: Configuration key name
-                            getter_method: Method to get default value from config manager
-
-                        Returns:
-                            Final configuration value
-                        """
-                        # Priority 1: Argument direct
-                        if arg_value is not None:
-                            return arg_value
-
-                        # Priority 2: Environment variable (already loaded in config_manager)
-                        # Priority 3: Config file (already loaded in config_manager)
-                        # Priority 4: Default (via getter method)
-                        # The config_manager already has the correct priority (env > file > default)
-                        config_value = cls._config_manager.get(config_key)
-                        if config_value is not None:
-                            return config_value
-
-                        # Fallback to default via getter
-                        return getter_method()
-
-                    # Log file
-                    if log_file:
-                        cls._log_file = Path(log_file)
-                    else:
-                        cls._log_file = cls._config_manager.get_log_file()
-
-                    # Log level (global)
-                    final_log_level = get_config_value(
+                    cls._log_file = (
+                        Path(log_file)
+                        if log_file
+                        else cls._config_manager.get_log_file()
+                    )
+                    final_log_level = cls._resolve_setting(
                         log_level, "log-level", cls._config_manager.get_log_level
                     )
 
-                    # Printer level
-                    final_printer_level = get_config_value(
-                        printer_level,
-                        "printer-level",
-                        cls._config_manager.get_printer_level,
+                    cls._printer = cls._build_initial_printer(
+                        printer_level=printer_level,
+                        indent_step=indent_step,
+                        indent_symbol=indent_symbol,
+                        base_indent_symbol=base_indent_symbol,
                     )
-
-                    # File logger level
-                    final_file_logger_level = get_config_value(
-                        file_logger_level,
-                        "file-logger-level",
-                        cls._config_manager.get_file_logger_level,
+                    cls._logger = cls._build_initial_logger(
+                        file_logger_level=file_logger_level,
+                        log_rotation=log_rotation,
+                        log_retention=log_retention,
+                        log_compression=log_compression,
+                        log_backtrace=log_backtrace,
+                        log_diagnose=log_diagnose,
                     )
-
-                    # Rotation settings (can be None)
-                    # Priority: arg > env > config file > default
-                    # Note: If arg is None (default), we check env/config/default
-                    # If user wants to explicitly set None, they can pass None or use configure()
-                    final_rotation = (
-                        log_rotation
-                        if log_rotation is not None
-                        else cls._config_manager.get_log_rotation()
-                    )
-                    final_retention = (
-                        log_retention
-                        if log_retention is not None
-                        else cls._config_manager.get_log_retention()
-                    )
-                    final_compression = (
-                        log_compression
-                        if log_compression is not None
-                        else cls._config_manager.get_log_compression()
-                    )
-                    final_backtrace = (
-                        log_backtrace
-                        if log_backtrace is not None
-                        else cls._config_manager.get_log_backtrace()
-                    )
-                    final_diagnose = (
-                        log_diagnose
-                        if log_diagnose is not None
-                        else cls._config_manager.get_log_diagnose()
-                    )
-
-                    # Indent settings
-                    final_indent_step = get_config_value(
-                        indent_step, "indent-step", cls._config_manager.get_indent_step
-                    )
-                    final_indent_symbol = get_config_value(
-                        indent_symbol,
-                        "indent-symbol",
-                        cls._config_manager.get_indent_symbol,
-                    )
-                    final_base_indent_symbol = get_config_value(
-                        base_indent_symbol,
-                        "base-indent-symbol",
-                        cls._config_manager.get_base_indent_symbol,
-                    )
-
-                    instance = object.__new__(cls)
-                    cls._instance = instance
-
-                    # Initialize printer with resolved configuration
-                    cls._printer = EzPrinter(
-                        level=final_printer_level,
-                        indent_step=final_indent_step,
-                        indent_symbol=final_indent_symbol,
-                        base_indent_symbol=final_base_indent_symbol,
-                    )
-
-                    # Initialize logger with resolved configuration
-                    cls._logger = EzLogger(
-                        log_file=cls._log_file,
-                        level=final_file_logger_level,
-                        rotation=final_rotation,
-                        retention=final_retention,
-                        compression=final_compression,
-                        backtrace=final_backtrace,
-                        diagnose=final_diagnose,
-                    )
+                    # Published only once both handlers exist: a failed
+                    # construction leaves no half-built singleton behind
+                    cls._instance = object.__new__(cls)
 
                     # Apply global log level with priority: specific > global
                     cls._instance._apply_level_priority(
@@ -331,6 +233,165 @@ class Ezpl:
     # ///////////////////////////////////////////////////////////////
     # PRIVATE HELPERS
     # ///////////////////////////////////////////////////////////////
+
+    @classmethod
+    def _resolve_setting(
+        cls, arg_value: Any, config_key: str, getter_method: Callable[[], Any]
+    ) -> Any:
+        """
+        Resolve a setting with priority: arg > env > config file > default.
+
+        The configuration manager already merges env and config file values,
+        so only the argument and the default getter need handling here.
+
+        Args:
+            arg_value: Value from argument (can be None)
+            config_key: Configuration key name
+            getter_method: Method returning the default value
+
+        Returns:
+            Final configuration value
+        """
+        if arg_value is not None:
+            return arg_value
+        config_value = cls._config_manager.get(config_key)
+        if config_value is not None:
+            return config_value
+        return getter_method()
+
+    @classmethod
+    def _build_initial_printer(
+        cls,
+        *,
+        printer_level: str | None,
+        indent_step: int | None,
+        indent_symbol: str | None,
+        base_indent_symbol: str | None,
+    ) -> EzPrinter:
+        """Create the first printer from arguments and configuration."""
+        cm = cls._config_manager
+        return EzPrinter(
+            level=cls._resolve_setting(
+                printer_level, "printer-level", cm.get_printer_level
+            ),
+            indent_step=cls._resolve_setting(
+                indent_step, "indent-step", cm.get_indent_step
+            ),
+            indent_symbol=cls._resolve_setting(
+                indent_symbol, "indent-symbol", cm.get_indent_symbol
+            ),
+            base_indent_symbol=cls._resolve_setting(
+                base_indent_symbol, "base-indent-symbol", cm.get_base_indent_symbol
+            ),
+        )
+
+    @classmethod
+    def _build_initial_logger(
+        cls,
+        *,
+        file_logger_level: str | None,
+        log_rotation: str | None,
+        log_retention: str | None,
+        log_compression: str | None,
+        log_backtrace: bool | None,
+        log_diagnose: bool | None,
+    ) -> EzLogger:
+        """
+        Create the first file logger from arguments and configuration.
+
+        Rotation, retention, compression, backtrace and diagnose fall back on
+        the configuration manager's getters when the argument is None.
+        """
+        cm = cls._config_manager
+
+        def or_default(value: Any, getter_method: Callable[[], Any]) -> Any:
+            return value if value is not None else getter_method()
+
+        return EzLogger(
+            log_file=cls._log_file,
+            level=cls._resolve_setting(
+                file_logger_level, "file-logger-level", cm.get_file_logger_level
+            ),
+            rotation=or_default(log_rotation, cm.get_log_rotation),
+            retention=or_default(log_retention, cm.get_log_retention),
+            compression=or_default(log_compression, cm.get_log_compression),
+            backtrace=or_default(log_backtrace, cm.get_log_backtrace),
+            diagnose=or_default(log_diagnose, cm.get_log_diagnose),
+        )
+
+    def _current_printer_settings(self) -> dict[str, Any]:
+        """Settings of the active printer, or the configured ones if none."""
+        if hasattr(self, "_printer") and self._printer:
+            printer = self._printer
+            return {
+                "level": printer.level,
+                "indent_step": printer.indent_step,
+                "indent_symbol": printer.indent_symbol,
+                "base_indent_symbol": printer.base_indent_symbol,
+            }
+        cm = self._config_manager
+        return {
+            "level": cm.get_printer_level(),
+            "indent_step": cm.get_indent_step(),
+            "indent_symbol": cm.get_indent_symbol(),
+            "base_indent_symbol": cm.get_base_indent_symbol(),
+        }
+
+    def _current_logger_settings(self) -> dict[str, Any]:
+        """Settings of the active file logger, or the configured ones if none."""
+        cm = self._config_manager
+        log_file = self._log_file if hasattr(self, "_log_file") else cm.get_log_file()
+        if hasattr(self, "_logger") and self._logger:
+            current = self._logger
+            return {
+                "log_file": log_file,
+                "level": current.level,
+                "rotation": current.rotation,
+                "retention": current.retention,
+                "compression": current.compression,
+                "backtrace": current.backtrace,
+                "diagnose": current.diagnose,
+            }
+        return {
+            "log_file": log_file,
+            "level": cm.get_file_logger_level(),
+            "rotation": cm.get_log_rotation(),
+            "retention": cm.get_log_retention(),
+            "compression": cm.get_log_compression(),
+            "backtrace": cm.get_log_backtrace(),
+            "diagnose": cm.get_log_diagnose(),
+        }
+
+    @staticmethod
+    def _check_handler_class(candidate: Any, base: type, param: str) -> None:
+        """Raise TypeError unless ``candidate`` is a subclass of ``base``."""
+        if not isinstance(candidate, type):
+            raise TypeError(
+                f"{param} must be a class or an instance of {base.__name__}, "
+                f"got {type(candidate).__name__}"
+            )
+        if not issubclass(candidate, base):
+            raise TypeError(
+                f"{param} must be a subclass of {base.__name__}, "
+                f"got {candidate.__name__}"
+            )
+
+    @staticmethod
+    def _instantiate_handler(
+        handler_class: type, init_params: dict[str, Any], param: str
+    ) -> Any:
+        """Instantiate a handler class, wrapping any failure in ValidationError."""
+        from .core.exceptions import ValidationError
+
+        kind = param.removesuffix("_class")
+        try:
+            return handler_class(**init_params)
+        except Exception as e:
+            raise ValidationError(
+                f"Failed to initialize {kind} class {handler_class.__name__}: {e}",
+                param,
+                str(handler_class),
+            ) from e
 
     def _apply_level_priority(
         self,
@@ -926,72 +987,17 @@ class Ezpl:
             >>> ezpl.get_printer().info("Test")
             [CUSTOM] Test
         """
-        from .core.exceptions import ValidationError
-
-        # If it's already an instance, use it directly
+        # An instance is used as is
         if isinstance(printer_class, EzPrinter):
-            new_printer = printer_class
-        # If it's a class, instantiate it
-        elif isinstance(printer_class, type):
-            # Validate that it's a subclass of EzPrinter
-            if not issubclass(printer_class, EzPrinter):
-                raise TypeError(
-                    f"printer_class must be a subclass of {EzPrinter.__name__}, "
-                    f"got {printer_class.__name__}"
-                )
+            self._printer = printer_class
+            return
 
-            # Preserve current configuration values if not provided
-            current_level = (
-                self._printer.level
-                if hasattr(self, "_printer") and self._printer
-                else self._config_manager.get_printer_level()
-            )
-            current_indent_step = (
-                self._printer.indent_step
-                if hasattr(self, "_printer") and self._printer
-                else self._config_manager.get_indent_step()
-            )
-            current_indent_symbol = (
-                self._printer.indent_symbol
-                if hasattr(self, "_printer") and self._printer
-                else self._config_manager.get_indent_symbol()
-            )
-            current_base_indent_symbol = (
-                self._printer.base_indent_symbol
-                if hasattr(self, "_printer") and self._printer
-                else self._config_manager.get_base_indent_symbol()
-            )
-
-            # Merge kwargs with default values
-            init_params = {
-                "level": init_kwargs.pop("level", current_level),
-                "indent_step": init_kwargs.pop("indent_step", current_indent_step),
-                "indent_symbol": init_kwargs.pop(
-                    "indent_symbol", current_indent_symbol
-                ),
-                "base_indent_symbol": init_kwargs.pop(
-                    "base_indent_symbol", current_base_indent_symbol
-                ),
-            }
-            init_params.update(init_kwargs)
-
-            # Create new instance
-            try:
-                new_printer = printer_class(**init_params)
-            except Exception as e:
-                raise ValidationError(
-                    f"Failed to initialize printer class {printer_class.__name__}: {e}",
-                    "printer_class",
-                    str(printer_class),
-                ) from e
-        else:
-            raise TypeError(
-                f"printer_class must be a class or an instance of {EzPrinter.__name__}, "
-                f"got {type(printer_class).__name__}"
-            )
-
-        # Replace the instance
-        self._printer = new_printer
+        self._check_handler_class(printer_class, EzPrinter, "printer_class")
+        # Current values are kept unless overridden in init_kwargs
+        init_params = {**self._current_printer_settings(), **init_kwargs}
+        self._printer = self._instantiate_handler(
+            printer_class, init_params, "printer_class"
+        )
 
     def set_logger_class(
         self,
@@ -1029,93 +1035,25 @@ class Ezpl:
             >>> ezpl.set_logger_class(CustomLogger, log_file="custom.log")
             >>> ezpl.get_logger().info("Test")
         """
-        from .core.exceptions import ValidationError
-
-        # If it's already an instance, use it directly
+        # An instance is used as is
         if isinstance(logger_class, EzLogger):
-            new_logger = logger_class
-        # If it's a class, instantiate it
-        elif isinstance(logger_class, type):
-            # Validate that it's a subclass of EzLogger
-            if not issubclass(logger_class, EzLogger):
-                raise TypeError(
-                    f"logger_class must be a subclass of {EzLogger.__name__}, "
-                    f"got {logger_class.__name__}"
-                )
+            self._logger = logger_class
+            return
 
-            # Preserve current configuration values if not provided
-            current_level = (
-                self._logger.level
-                if hasattr(self, "_logger") and self._logger
-                else self._config_manager.get_file_logger_level()
-            )
-            current_log_file = (
-                self._log_file
-                if hasattr(self, "_log_file")
-                else self._config_manager.get_log_file()
-            )
-            current_rotation = (
-                self._logger.rotation
-                if hasattr(self, "_logger") and self._logger
-                else self._config_manager.get_log_rotation()
-            )
-            current_retention = (
-                self._logger.retention
-                if hasattr(self, "_logger") and self._logger
-                else self._config_manager.get_log_retention()
-            )
-            current_compression = (
-                self._logger.compression
-                if hasattr(self, "_logger") and self._logger
-                else self._config_manager.get_log_compression()
-            )
-            current_backtrace = (
-                self._logger.backtrace
-                if hasattr(self, "_logger") and self._logger
-                else self._config_manager.get_log_backtrace()
-            )
-            current_diagnose = (
-                self._logger.diagnose
-                if hasattr(self, "_logger") and self._logger
-                else self._config_manager.get_log_diagnose()
-            )
+        self._check_handler_class(logger_class, EzLogger, "logger_class")
+        # Current values are kept unless overridden in init_kwargs
+        init_params = {**self._current_logger_settings(), **init_kwargs}
 
-            # Merge kwargs with default values
-            init_params = {
-                "log_file": init_kwargs.pop("log_file", current_log_file),
-                "level": init_kwargs.pop("level", current_level),
-                "rotation": init_kwargs.pop("rotation", current_rotation),
-                "retention": init_kwargs.pop("retention", current_retention),
-                "compression": init_kwargs.pop("compression", current_compression),
-                "backtrace": init_kwargs.pop("backtrace", current_backtrace),
-                "diagnose": init_kwargs.pop("diagnose", current_diagnose),
-            }
-            init_params.update(init_kwargs)
+        # Close previous logger before creating new one to avoid resource leaks
+        try:
+            if hasattr(self, "_logger") and self._logger:
+                self._logger.close()
+        except (EzplError, OSError, RuntimeError) as e:
+            logger.error(f"Error while closing previous logger: {e}")
 
-            # Close previous logger before creating new one to avoid resource leaks
-            try:
-                if hasattr(self, "_logger") and self._logger:
-                    self._logger.close()
-            except (EzplError, OSError, RuntimeError) as e:
-                logger.error(f"Error while closing previous logger: {e}")
-
-            # Create new instance
-            try:
-                new_logger = logger_class(**init_params)
-            except Exception as e:
-                raise ValidationError(
-                    f"Failed to initialize logger class {logger_class.__name__}: {e}",
-                    "logger_class",
-                    str(logger_class),
-                ) from e
-        else:
-            raise TypeError(
-                f"logger_class must be a class or an instance of {EzLogger.__name__}, "
-                f"got {type(logger_class).__name__}"
-            )
-
-        # Replace the instance
-        self._logger = new_logger
+        self._logger = self._instantiate_handler(
+            logger_class, init_params, "logger_class"
+        )
 
     # ///////////////////////////////////////////////////////////////
     # CONFIGURATION METHODS

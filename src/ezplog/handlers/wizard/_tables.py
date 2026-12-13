@@ -157,29 +157,19 @@ class TableMixin:
 
             # Add columns
             for column in columns:
-                if column == status_column:
-                    table.add_column(column, style="bold", no_wrap=True)
-                else:
-                    table.add_column(column, style="cyan", no_wrap=True)
+                style = "bold" if column == status_column else "cyan"
+                table.add_column(column, style=style, no_wrap=True)
 
             # Add rows with status styling
             for row_data in data:
-                row = []
-                for column in columns:
-                    value = str(row_data.get(column, ""))
-                    if column == status_column:
-                        value_lower = value.lower()
-                        if "success" in value_lower or "ok" in value_lower:
-                            row.append(f"OK {value}")
-                        elif "error" in value_lower or "fail" in value_lower:
-                            row.append(f"FAIL {value}")
-                        elif "warning" in value_lower:
-                            row.append(f"WARN {value}")
-                        else:
-                            row.append(f"INFO {value}")
-                    else:
-                        row.append(value)
-                table.add_row(*row)
+                table.add_row(
+                    *[
+                        self._status_cell(
+                            str(row_data.get(column, "")), column == status_column
+                        )
+                        for column in columns
+                    ]
+                )
 
             self._console.print(table)
         except Exception as e:
@@ -189,6 +179,20 @@ class TableMixin:
                 )
             except Exception as e:
                 raise ValueError(f"Failed to display status table: {e}") from e
+
+    @staticmethod
+    def _status_cell(value: str, is_status: bool) -> str:
+        """Prefix a status value with its indicator; leave other cells as is."""
+        if not is_status:
+            return value
+        value_lower = value.lower()
+        if "success" in value_lower or "ok" in value_lower:
+            return f"OK {value}"
+        if "error" in value_lower or "fail" in value_lower:
+            return f"FAIL {value}"
+        if "warning" in value_lower:
+            return f"WARN {value}"
+        return f"INFO {value}"
 
     def dependency_table(self, dependencies: dict[str, str]) -> None:
         """
