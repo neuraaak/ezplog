@@ -363,12 +363,8 @@ class Ezpl:
             )
             or self._config_manager.get_file_logger_level()
         )
-        try:
-            if hasattr(self, "_logger") and self._logger:
-                self._logger.close()
-        except (EzplError, OSError, RuntimeError) as e:
-            logger.error(f"Error while closing logger: {e}")
-        self._logger = EzLogger(
+        # Open the new sink first: if it fails, the current one stays active
+        new_logger = EzLogger(
             log_file=self._log_file,
             level=current_level,
             rotation=self._config_manager.get_log_rotation(),
@@ -377,6 +373,12 @@ class Ezpl:
             backtrace=self._config_manager.get_log_backtrace(),
             diagnose=self._config_manager.get_log_diagnose(),
         )
+        try:
+            if hasattr(self, "_logger") and self._logger:
+                self._logger.close()
+        except (EzplError, OSError, RuntimeError) as e:
+            logger.error(f"Error while closing logger: {e}")
+        self._logger = new_logger
 
     def _rebuild_printer(
         self,
@@ -827,10 +829,16 @@ class Ezpl:
         """
         new_log_file = Path(log_file)
         if new_log_file != self._log_file:
+            previous_log_file = self._log_file
             self._log_file = new_log_file
-            # Update configuration
+            try:
+                self._rebuild_logger()
+            except Exception:
+                # The previous sink is still open: keep pointing at it
+                self._log_file = previous_log_file
+                raise
+            # Update configuration only once the new sink is active
             self._config_manager.set("log-file", str(new_log_file))
-            self._rebuild_logger()
 
     def get_log_file(self) -> Path:
         """
