@@ -11,7 +11,7 @@ Lire entièrement avant toute modification.
 | --------------- | ---------------------------------------------------------------------------------------------------------- |
 | **Nom**         | ezplog                                                                                                     |
 | **Version**     | 2.1.7                                                                                                      |
-| **Python**      | ≥ 3.11                                                                                                     |
+| **Python**      | ≥ 3.13                                                                                                     |
 | **Licence**     | MIT                                                                                                        |
 | **Description** | Framework de logging Python moderne : Rich (console) + loguru (fichier), API typée, dual-mode (lib / app). |
 | **CLI**         | `ezpl` → entry point `ezplog.cli.main:cli`                                                                 |
@@ -143,7 +143,7 @@ Markers pytest disponibles : `unit`, `integration`, `robustness`, `slow`, `wizar
 
 | Règle                | Détail                                             |
 | -------------------- | -------------------------------------------------- |
-| **Style**            | ruff, line-length 88, quotes doubles, Python 3.11+ |
+| **Style**            | ruff, line-length 88, quotes doubles, Python 3.13+ |
 | **Modules internes** | préfixés `_` (ex : `_defaults.py`, `_console.py`)  |
 | **Visibilité**       | tout module public doit déclarer `__all__`         |
 | **Imports de types** | uniquement sous `TYPE_CHECKING`                    |
