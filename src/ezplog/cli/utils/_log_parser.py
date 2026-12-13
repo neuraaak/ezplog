@@ -17,6 +17,7 @@ from __future__ import annotations
 # ///////////////////////////////////////////////////////////////
 # Standard library imports
 import re
+from collections import deque
 from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
@@ -214,14 +215,19 @@ class LogParser:
         """
         Get the last N log entries from the file.
 
+        Only the trailing ``n`` entries are kept in memory while the file is
+        read, so the cost does not grow with the size of the log.
+
         Args:
-            n: Number of lines to retrieve
+            n: Number of lines to retrieve. Zero or a negative value returns
+                an empty list.
 
         Returns:
-            List of last N LogEntry objects
+            List of last N LogEntry objects, oldest first
         """
-        all_entries = list(self.parse())
-        return all_entries[-n:] if len(all_entries) > n else all_entries
+        if n <= 0:
+            return []
+        return list(deque(self.parse(), maxlen=n))
 
     def filter_by_level(self, level: str) -> Iterator[LogEntry]:
         """

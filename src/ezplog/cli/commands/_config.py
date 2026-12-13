@@ -16,7 +16,7 @@ from __future__ import annotations
 # IMPORTS
 # ///////////////////////////////////////////////////////////////
 # Third-party imports
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 from rich import box
@@ -36,6 +36,59 @@ from ..utils._env_manager import UserEnvManager
 config_group = typer.Typer(
     name="config", help="Manage Ezpl configuration", add_completion=False
 )
+
+
+# ///////////////////////////////////////////////////////////////
+# HELPERS
+# ///////////////////////////////////////////////////////////////
+
+
+def _print_config_value(
+    config_manager: ConfigurationManager,
+    env_manager: UserEnvManager,
+    key: str,
+    *,
+    show_env: bool,
+) -> None:
+    """Print one configuration value, and its env variable when asked."""
+    value = config_manager.get(key)
+    if value is None:
+        console.print(f"[red]Key '{key}' not found[/red]")
+        return
+    console.print(f"[green]{key}[/green]: {value}")
+    if show_env and key in env_manager.CONFIG_TO_ENV:
+        env_var = env_manager.CONFIG_TO_ENV[key]
+        console.print(f"[dim]Environment variable: {env_var}[/dim]")
+
+
+def _config_table(
+    all_config: dict[str, Any],
+    env_manager: UserEnvManager,
+    *,
+    show_env: bool,
+) -> Table:
+    """Build the table of all configuration values, sorted by key."""
+    table = Table(
+        title="Ezpl Configuration",
+        show_header=True,
+        header_style="bold cyan",
+        box=box.ROUNDED,
+        border_style="dim",
+        title_justify="left",
+        title_style="bold",
+    )
+    table.add_column("Key", style="cyan", no_wrap=True)
+    table.add_column("Value", style="default")
+    if show_env:
+        table.add_column("Env Variable", style="dim")
+
+    for k, v in sorted(all_config.items()):
+        if show_env:
+            env_var = env_manager.CONFIG_TO_ENV.get(k, "")
+            table.add_row(k, str(v), env_var if env_var else "-")
+        else:
+            table.add_row(k, str(v))
+    return table
 
 
 # ///////////////////////////////////////////////////////////////
@@ -69,58 +122,15 @@ def get_command(
         env_manager = UserEnvManager()
 
         if key:
-            # Get specific key
-            value = config_manager.get(key)
-            if value is not None:
-                console.print(f"[green]{key}[/green]: {value}")
-                if show_env and key in env_manager.CONFIG_TO_ENV:
-                    env_var = env_manager.CONFIG_TO_ENV[key]
-                    console.print(f"[dim]Environment variable: {env_var}[/dim]")
-            else:
-                console.print(f"[red]Key '{key}' not found[/red]")
-        else:
-            # Get all config
-            all_config = config_manager.get_all()
+            _print_config_value(config_manager, env_manager, key, show_env=show_env)
+            return
 
-            if not all_config:
-                console.print("[yellow]No configuration found[/yellow]")
-                return
+        all_config = config_manager.get_all()
+        if not all_config:
+            console.print("[yellow]No configuration found[/yellow]")
+            return
 
-            # Display as table
-            if show_env:
-                table = Table(
-                    title="Ezpl Configuration",
-                    show_header=True,
-                    header_style="bold cyan",
-                    box=box.ROUNDED,
-                    border_style="dim",
-                    title_justify="left",
-                    title_style="bold",
-                )
-                table.add_column("Key", style="cyan", no_wrap=True)
-                table.add_column("Value", style="default")
-                table.add_column("Env Variable", style="dim")
-
-                for k, v in sorted(all_config.items()):
-                    env_var = env_manager.CONFIG_TO_ENV.get(k, "")
-                    table.add_row(k, str(v), env_var if env_var else "-")
-            else:
-                table = Table(
-                    title="Ezpl Configuration",
-                    show_header=True,
-                    header_style="bold cyan",
-                    box=box.ROUNDED,
-                    border_style="dim",
-                    title_justify="left",
-                    title_style="bold",
-                )
-                table.add_column("Key", style="cyan", no_wrap=True)
-                table.add_column("Value", style="default")
-
-                for k, v in sorted(all_config.items()):
-                    table.add_row(k, str(v))
-
-            console.print(table)
+        console.print(_config_table(all_config, env_manager, show_env=show_env))
     except (FileOperationError, OSError, ValueError) as e:
         typer.echo(f"Error: {e}", err=True)
         raise typer.Exit(1) from e

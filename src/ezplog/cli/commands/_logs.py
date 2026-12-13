@@ -467,7 +467,8 @@ def tail_command(
         ),
     ] = None,
     lines: Annotated[
-        int, typer.Option("--lines", "-n", help="Number of lines to display")
+        int,
+        typer.Option("--lines", "-n", min=0, help="Number of lines to display"),
     ] = 20,
     follow: Annotated[
         bool,
