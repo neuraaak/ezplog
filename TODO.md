@@ -24,3 +24,7 @@ Findings from the review of commit `4fa8829`. Track progress in the linked issue
 ### Minor
 
 - [ ] Emit PEP 639 SPDX license metadata in the wheel · 01-CONF-003 · [#39](https://github.com/neuraaak/ezplog/issues/39)
+
+## Documentation
+
+- [ ] Add an animated terminal demo and an interactive configuration generator · [#52](https://github.com/neuraaak/ezplog/issues/52)

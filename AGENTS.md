@@ -109,7 +109,7 @@ Raccourcis `poe` (équivalents, à préférer) :
 uv run poe check        # format-check + lint + typecheck + imports + test
 uv run poe lint-fix     # corrige automatiquement
 uv run poe test-unit    # tests unitaires seuls
-uv run poe docs-build   # build mkdocs strict
+uv run poe docs-build   # build the Zensical site in strict mode
 ```
 
 Lancer après toute modification de `src/` :
