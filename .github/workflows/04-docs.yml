@@ -23,6 +23,7 @@ on:
     paths:
       - "docs/**"
       - "mkdocs.yml"
+      - "overrides/**"
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/04-docs.yml"
