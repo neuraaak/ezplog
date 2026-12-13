@@ -48,7 +48,7 @@ pytest
 ### 5. Build the documentation in strict mode
 
 ```bash
-mkdocs build --strict
+zensical build --strict
 ```
 
 ## ✅ Quality gate checklist
@@ -56,7 +56,7 @@ mkdocs build --strict
 - [ ] `ruff format src tests` and `ruff check src tests` complete without errors.
 - [ ] `ty check` completes with expected diagnostics only.
 - [ ] `pytest` passes for impacted modules.
-- [ ] `mkdocs build --strict` succeeds with no warnings.
+- [ ] `zensical build --strict` succeeds with no warnings.
 - [ ] Any changed docs remain ==copy-paste runnable==.
 
 ## ✅ Result
