@@ -9,7 +9,8 @@ name: 02 · Tag Sync
 #
 # The tag is created BEFORE publish runs, so a release whose upload failed shows
 # `skip` on a re-run of this workflow. Recovery is a manual dispatch of
-# 03-publish with `tag_action: create` — the upload is replay-safe.
+# 03-publish from the tag (`--ref vX.Y.Z`) with `tag_action: create` — the
+# upload is replay-safe, and 03 refuses a build whose commit is not the tag's.
 
 on:
   push:

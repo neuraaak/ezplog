@@ -331,6 +331,7 @@ def test_console_entry_point(tmp_path: Path, args: list[str], code: int) -> None
     assert metadata["project"]["scripts"]["ezpl"] == "ezplog.cli.main:main"
     env = dict(
         os.environ,
+        HOME=str(tmp_path),
         USERPROFILE=str(tmp_path),
         APPDATA=str(tmp_path),
         PYTHONIOENCODING="utf-8",
@@ -359,6 +360,7 @@ def test_typer_does_not_show_locals() -> None:
 def test_welcome_can_be_redirected(tmp_path: Path, encoding: str) -> None:
     env = dict(
         os.environ,
+        HOME=str(tmp_path),
         USERPROFILE=str(tmp_path),
         APPDATA=str(tmp_path),
         PYTHONIOENCODING=encoding,
@@ -393,6 +395,7 @@ def test_commands_are_safe_when_redirected_to_cp1252(
     }
     env = dict(
         os.environ,
+        HOME=str(tmp_path),
         USERPROFILE=str(tmp_path),
         APPDATA=str(tmp_path),
         EZPL_LOG_DIR=str(tmp_path),

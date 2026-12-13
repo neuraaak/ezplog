@@ -33,9 +33,27 @@ from unittest.mock import Mock
 import pytest
 from rich.console import Console
 
+# ///////////////////////////////////////////////////////////////
+# USER PROFILE ISOLATION
+# ///////////////////////////////////////////////////////////////
+# ezplog resolves ~/.ezpl and the app data directory when it is imported, and
+# CLI subprocesses inherit os.environ. Point every profile variable at a
+# throwaway directory before the import so no test reads or writes the real
+# user profile.
+
+_ISOLATED_HOME = Path(tempfile.mkdtemp(prefix="ezpl-test-home-"))
+for _profile_var in ("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA"):
+    os.environ[_profile_var] = str(_ISOLATED_HOME)
+
 # Local imports
-from ezplog import Ezpl
-from ezplog.config import ConfigurationManager
+from ezplog import Ezpl  # noqa: E402
+from ezplog.config import ConfigurationManager  # noqa: E402
+
+
+def pytest_unconfigure(config: pytest.Config) -> None:  # noqa: ARG001
+    """Remove the isolated user profile once the session is over."""
+    shutil.rmtree(_ISOLATED_HOME, ignore_errors=True)
+
 
 # ///////////////////////////////////////////////////////////////
 # FIXTURES

@@ -40,6 +40,13 @@ if TYPE_CHECKING:
 from loguru import logger
 
 # ///////////////////////////////////////////////////////////////
+# CONSTANTS
+# ///////////////////////////////////////////////////////////////
+
+_FORWARDED_ATTR = "_ezpl_forwarded"
+"""LogRecord attribute marking a record already forwarded to loguru."""
+
+# ///////////////////////////////////////////////////////////////
 # CLASSES
 # ///////////////////////////////////////////////////////////////
 
@@ -72,6 +79,13 @@ class InterceptHandler(logging.Handler):
         Args:
             record: The log record emitted by a stdlib logger.
         """
+        # A record propagates through every handler on its way to the root, so
+        # a named bridge and the root bridge would both see it. Forward it once;
+        # other handlers along the chain still receive it unchanged.
+        if getattr(record, _FORWARDED_ATTR, False):
+            return
+        setattr(record, _FORWARDED_ATTR, True)
+
         # Map stdlib level name to a loguru level; fall back to numeric level
         try:
             level = logger.level(record.levelname).name

@@ -14,6 +14,7 @@ import threading
 import warnings
 from collections.abc import Generator
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -40,6 +41,18 @@ _CONFIG_LOCKED_WARNING = (
 # ///////////////////////////////////////////////////////////////
 # CLASSES
 # ///////////////////////////////////////////////////////////////
+
+
+@dataclass(frozen=True)
+class _StdlibBridgeState:
+    """What a stdlib bridge changed on a logger, so removal can undo it."""
+
+    handler: InterceptHandler | None
+    """Handler the bridge added, or None when one was already present."""
+    level: int
+    """Logger level before the bridge was installed."""
+    propagate: bool
+    """Logger propagate flag before the bridge was installed."""
 
 
 class Ezpl:
@@ -79,7 +92,7 @@ class Ezpl:
     _logger: EzLogger
     _config_manager: ConfigurationManager
     _lib_printer_hook_enabled: bool = True
-    _stdlib_hook_targets: set[str | None] = set()
+    _stdlib_hook_targets: dict[str | None, _StdlibBridgeState] = {}  # noqa: RUF012
 
     # ///////////////////////////////////////////////////////////////
     # INIT
@@ -644,7 +657,8 @@ class Ezpl:
 
         Args:
             hook_logger: If True, bridge stdlib logging records to Ezpl.
-                If False, remove previously installed stdlib bridges.
+                If False, remove the stdlib bridges Ezpl installed and restore
+                the level and propagate flag they changed.
             hook_printer: If True, ezpl.lib_mode.get_printer() delegates to
                 Ezpl's real printer once initialized. If False, it stays silent.
             logger_names: Optional stdlib logger names to hook explicitly.
@@ -770,53 +784,68 @@ class Ezpl:
 
         Notes:
             This method is idempotent: calling it multiple times installs the
-            handler only once for a given target logger.
+            handler only once for a given target logger. The logger's level and
+            propagate flag are recorded first so that removal can restore them.
         """
         import logging as _logging
+
+        if logger_name in cls._stdlib_hook_targets:
+            return
 
         target = (
             _logging.getLogger()
             if logger_name is None
             else _logging.getLogger(logger_name)
         )
+        owned_handler: InterceptHandler | None = None
         if not any(isinstance(h, InterceptHandler) for h in target.handlers):
-            target.addHandler(InterceptHandler())
+            owned_handler = InterceptHandler()
+        cls._stdlib_hook_targets[logger_name] = _StdlibBridgeState(
+            handler=owned_handler,
+            level=target.level,
+            propagate=target.propagate,
+        )
+
+        if owned_handler is not None:
+            target.addHandler(owned_handler)
         target.setLevel(0)
 
         # Ensure named loggers can still bubble to parent handlers if needed.
         if logger_name is not None:
             target.propagate = True
 
-        cls._stdlib_hook_targets.add(logger_name)
-
     @classmethod
     def _remove_intercept_handler(cls, logger_name: str | None = None) -> None:
-        """Remove InterceptHandler instances from a stdlib logger."""
+        """
+        Remove the bridge Ezpl installed on a stdlib logger.
+
+        Only the handler Ezpl added is removed: an InterceptHandler installed
+        by the application stays. The level and propagate flag are restored
+        unless the application changed them after the bridge was installed.
+        """
         import logging as _logging
+
+        state = cls._stdlib_hook_targets.pop(logger_name, None)
+        if state is None:
+            return
 
         target = (
             _logging.getLogger()
             if logger_name is None
             else _logging.getLogger(logger_name)
         )
-        target.handlers = [
-            handler
-            for handler in target.handlers
-            if not isinstance(handler, InterceptHandler)
-        ]
-        cls._stdlib_hook_targets.discard(logger_name)
+        if state.handler is not None:
+            target.removeHandler(state.handler)
+        if target.level == 0:
+            target.setLevel(state.level)
+        if logger_name is not None and target.propagate:
+            target.propagate = state.propagate
 
     @classmethod
     def _remove_all_intercept_handlers(cls) -> None:
-        """Remove InterceptHandler from all tracked stdlib logger targets."""
-        tracked_targets = list(cls._stdlib_hook_targets)
-        if None not in tracked_targets:
-            tracked_targets.append(None)
-
-        for logger_name in tracked_targets:
+        """Remove the bridges Ezpl installed on all tracked stdlib loggers."""
+        for logger_name in list(cls._stdlib_hook_targets):
             cls._remove_intercept_handler(logger_name)
-
-        cls._stdlib_hook_targets.clear()
 
     def set_log_file(self, log_file: Path | str) -> None:
         """

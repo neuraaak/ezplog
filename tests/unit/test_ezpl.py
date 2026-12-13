@@ -29,6 +29,8 @@ from __future__ import annotations
 # Standard library imports
 import json
 import logging
+import subprocess
+import sys
 from pathlib import Path
 from unittest.mock import patch
 
@@ -36,7 +38,7 @@ from unittest.mock import patch
 import pytest
 
 # Local imports
-from ezplog import Ezpl
+from ezplog import Ezpl, InterceptHandler
 from ezplog.core.exceptions import FileOperationError, ValidationError
 from ezplog.lib_mode import get_logger, get_printer
 
@@ -465,6 +467,33 @@ class TestStdlibInterception:
             root_logger.handlers = original_handlers
             root_logger.setLevel(original_level)
 
+    def test_should_write_stdlib_logs_to_file_when_emitted_from_stdin(
+        self, temp_log_file: Path
+    ) -> None:
+        """A record whose source module is `<stdin>` must not be read as markup."""
+        marker = "stdin-bridge-marker {not-a-placeholder}"
+        script = (
+            "import logging, sys\n"
+            "from ezplog import Ezpl\n"
+            "Ezpl(log_file=sys.argv[1], hook_logger=True)\n"
+            f"logging.getLogger('tests.stdin').warning({marker!r})\n"
+            "Ezpl.reset()\n"
+        )
+        result = subprocess.run(  # noqa: S603
+            [sys.executable, "-", str(temp_log_file)],
+            input=script,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+
+        assert result.returncode == 0, result.stderr
+        assert "Logging error" not in result.stderr
+        content = temp_log_file.read_text(encoding="utf-8")
+        assert "<stdin>" in content
+        assert marker in content
+
 
 class TestCompatibilityHooks:
     """Tests for app/lib compatibility hooks."""
@@ -550,6 +579,119 @@ class TestCompatibilityHooks:
             classic_logger.handlers = original_handlers
             classic_logger.propagate = original_propagate
             classic_logger.setLevel(original_level)
+
+    def test_should_write_record_once_when_named_and_root_bridges_overlap(
+        self, temp_log_file: Path
+    ) -> None:
+        """A record seen by a named bridge and the root bridge is logged once."""
+        logger_name = "tests.classic.overlap"
+        marker = "overlapping-bridges-marker"
+        named_logger = logging.getLogger(logger_name)
+        root_logger = logging.getLogger()
+        original_root_handlers = list(root_logger.handlers)
+        original_root_level = root_logger.level
+        original_propagate = named_logger.propagate
+        original_level = named_logger.level
+        app_records: list[logging.LogRecord] = []
+
+        class _Collector(logging.Handler):
+            def emit(self, record: logging.LogRecord) -> None:
+                app_records.append(record)
+
+        app_handler = _Collector()
+        try:
+            root_logger.addHandler(app_handler)
+            ezpl = Ezpl(log_file=temp_log_file, hook_logger=True)
+            ezpl.set_compatibility_hooks(
+                hook_logger=True, hook_printer=True, logger_names=[logger_name]
+            )
+
+            named_logger.warning(marker)
+
+            Ezpl.reset()
+            content = temp_log_file.read_text(encoding="utf-8")
+            assert content.count(marker) == 1
+            assert [r.getMessage() for r in app_records] == [marker]
+        finally:
+            root_logger.handlers = original_root_handlers
+            root_logger.setLevel(original_root_level)
+            named_logger.propagate = original_propagate
+            named_logger.setLevel(original_level)
+
+    def test_should_keep_application_handler_when_root_bridge_is_removed(
+        self,
+    ) -> None:
+        """Removing the bridge must not remove an InterceptHandler the app owns."""
+        root_logger = logging.getLogger()
+        original_handlers = list(root_logger.handlers)
+        original_level = root_logger.level
+        app_handler = InterceptHandler()
+
+        try:
+            root_logger.addHandler(app_handler)
+            root_logger.setLevel(logging.WARNING)
+            ezpl = Ezpl(hook_logger=True)
+
+            ezpl.set_compatibility_hooks(hook_logger=False, hook_printer=True)
+
+            assert app_handler in root_logger.handlers
+            assert root_logger.level == logging.WARNING
+        finally:
+            root_logger.handlers = original_handlers
+            root_logger.setLevel(original_level)
+
+    def test_should_restore_named_logger_settings_when_bridge_is_removed(
+        self,
+    ) -> None:
+        """Removing a named bridge restores level, propagate and handlers."""
+        logger_name = "tests.classic.restore"
+        named_logger = logging.getLogger(logger_name)
+        original_handlers = list(named_logger.handlers)
+        original_level = named_logger.level
+        original_propagate = named_logger.propagate
+        app_handler = logging.NullHandler()
+
+        try:
+            named_logger.handlers = [app_handler]
+            named_logger.setLevel(logging.ERROR)
+            named_logger.propagate = False
+            ezpl = Ezpl()
+            ezpl.set_compatibility_hooks(
+                hook_logger=True, hook_printer=True, logger_names=[logger_name]
+            )
+            assert named_logger.propagate is True
+
+            ezpl.set_compatibility_hooks(
+                hook_logger=False, hook_printer=True, logger_names=[logger_name]
+            )
+
+            assert named_logger.handlers == [app_handler]
+            assert named_logger.level == logging.ERROR
+            assert named_logger.propagate is False
+        finally:
+            named_logger.handlers = original_handlers
+            named_logger.setLevel(original_level)
+            named_logger.propagate = original_propagate
+
+    def test_should_keep_level_changed_by_application_when_bridge_is_removed(
+        self,
+    ) -> None:
+        """A level the app set after hooking is not overwritten on removal."""
+        root_logger = logging.getLogger()
+        original_handlers = list(root_logger.handlers)
+        original_level = root_logger.level
+
+        try:
+            root_logger.setLevel(logging.WARNING)
+            ezpl = Ezpl(hook_logger=True)
+            root_logger.setLevel(logging.INFO)
+
+            ezpl.set_compatibility_hooks(hook_logger=False, hook_printer=True)
+
+            assert root_logger.level == logging.INFO
+        finally:
+            root_logger.handlers = original_handlers
+            root_logger.setLevel(original_level)
 
 
 class TestGetters:

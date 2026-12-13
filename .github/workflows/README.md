@@ -34,6 +34,20 @@ branch before it ever runs for real on `main`.
 - **`vX-latest`** — floating major alias, force-pushed to the latest **release**
   only (on `create`), never on every commit.
 
+## Recovering a failed upload
+
+The tag is created before `03` uploads, so if the upload fails, re-running `02`
+gives `skip` and publishes nothing. Dispatch `03` **from the tag**:
+
+```bash
+gh workflow run 03-publish.yml --ref vX.Y.Z -f tag_action=create
+```
+
+On `create`, `03` checks that the commit it builds is the one `vX.Y.Z` points
+at and fails otherwise. A dispatch from `main` after it moved on (same version,
+other commit) is rejected instead of publishing an artifact the tag does not
+describe. The upload uses `skip-existing`, so files already on PyPI are kept.
+
 ## Why a single orchestrator (`02`)
 
 A tag pushed by `GITHUB_TOKEN` does **not** trigger another workflow (loop
