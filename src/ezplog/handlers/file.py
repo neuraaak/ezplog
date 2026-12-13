@@ -38,6 +38,16 @@ from ..types.enums import LogLevel
 from ..utils import safe_str_convert, sanitize_for_file
 
 # ///////////////////////////////////////////////////////////////
+# CONSTANTS
+# ///////////////////////////////////////////////////////////////
+
+_FILE_LINE_KEY = "_ezpl_file_line"
+"""Record extra key holding the fully formatted file line."""
+
+_FILE_LINE_TEMPLATE = "{extra[" + _FILE_LINE_KEY + "]}\n"
+"""Fixed loguru template: references the formatted line, never embeds it."""
+
+# ///////////////////////////////////////////////////////////////
 # CLASSES
 # ///////////////////////////////////////////////////////////////
 
@@ -485,18 +495,20 @@ class EzLogger(LoggingHandler):
             module = str(record.get("module", "unknown"))
             line = str(record.get("line", "?"))
 
-            # NOTE: loguru applies `.format_map(record)` on the value returned by a
-            # callable formatter, so any literal `{` / `}` in the interpolated content
-            # (e.g. boto3 debug payloads like {'Bucket': ...}) would be re-parsed as
-            # placeholders -> KeyError / "Max string recursion exceeded". Doubling
-            # braces neutralizes them since nothing here needs to remain a placeholder.
-            formatted = (
+            # NOTE: loguru treats the value returned by a callable formatter as a
+            # template: it parses `<tag>` color markup in it, then applies
+            # `.format_map(record)`. Dynamic fields (e.g. a `<stdin>` module name,
+            # or `{...}` payloads in the message) must therefore never be
+            # interpolated into the template itself. The line is stored in the
+            # record's extra dict and the template only references it, so loguru
+            # substitutes it verbatim.
+            record["extra"][_FILE_LINE_KEY] = (
                 f"{timestamp} | "
                 f"{log_level.label:<10} | "
                 f"{module}:{fn}:{line} - "
-                f"{message}\n"
+                f"{message}"
             )
-            return formatted.replace("{", "{{").replace("}", "}}")
+            return _FILE_LINE_TEMPLATE
         except Exception as e:
             # Safe fallback
             try:

@@ -29,6 +29,9 @@ from __future__ import annotations
 # Standard library imports
 import json
 import logging
+import os
+import subprocess
+import sys
 from pathlib import Path
 from unittest.mock import patch
 
@@ -464,6 +467,36 @@ class TestStdlibInterception:
         finally:
             root_logger.handlers = original_handlers
             root_logger.setLevel(original_level)
+
+    def test_should_write_stdlib_logs_to_file_when_emitted_from_stdin(
+        self, temp_dir: Path, temp_log_file: Path
+    ) -> None:
+        """A record whose source module is `<stdin>` must not be read as markup."""
+        marker = "stdin-bridge-marker {not-a-placeholder}"
+        script = (
+            "import logging, sys\n"
+            "from ezplog import Ezpl\n"
+            "Ezpl(log_file=sys.argv[1], hook_logger=True)\n"
+            f"logging.getLogger('tests.stdin').warning({marker!r})\n"
+            "Ezpl.reset()\n"
+        )
+        env = {**os.environ, "HOME": str(temp_dir), "USERPROFILE": str(temp_dir)}
+
+        result = subprocess.run(  # noqa: S603
+            [sys.executable, "-", str(temp_log_file)],
+            input=script,
+            capture_output=True,
+            text=True,
+            env=env,
+            timeout=60,
+            check=False,
+        )
+
+        assert result.returncode == 0, result.stderr
+        assert "Logging error" not in result.stderr
+        content = temp_log_file.read_text(encoding="utf-8")
+        assert "<stdin>" in content
+        assert marker in content
 
 
 class TestCompatibilityHooks:
