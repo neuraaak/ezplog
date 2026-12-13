@@ -29,7 +29,6 @@ from __future__ import annotations
 # Standard library imports
 import json
 import logging
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -469,7 +468,7 @@ class TestStdlibInterception:
             root_logger.setLevel(original_level)
 
     def test_should_write_stdlib_logs_to_file_when_emitted_from_stdin(
-        self, temp_dir: Path, temp_log_file: Path
+        self, temp_log_file: Path
     ) -> None:
         """A record whose source module is `<stdin>` must not be read as markup."""
         marker = "stdin-bridge-marker {not-a-placeholder}"
@@ -480,14 +479,11 @@ class TestStdlibInterception:
             f"logging.getLogger('tests.stdin').warning({marker!r})\n"
             "Ezpl.reset()\n"
         )
-        env = {**os.environ, "HOME": str(temp_dir), "USERPROFILE": str(temp_dir)}
-
         result = subprocess.run(  # noqa: S603
             [sys.executable, "-", str(temp_log_file)],
             input=script,
             capture_output=True,
             text=True,
-            env=env,
             timeout=60,
             check=False,
         )
