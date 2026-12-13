@@ -415,7 +415,8 @@ def test_commands_are_safe_when_redirected_to_cp1252(
     assert result.returncode == 0, result.stderr.decode("cp1252")
     assert result.stderr == b""
     if command == "clean":
-        assert not first.exists() and not second.exists()
+        assert not first.exists()
+        assert not second.exists()
     elif command == "export":
         assert output.exists()
 

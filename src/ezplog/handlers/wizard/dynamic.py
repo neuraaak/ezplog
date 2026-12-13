@@ -513,8 +513,8 @@ class DynamicLayeredProgress:
             self._progress.remove_task(task_id)
             if task_id in self._active_layers:
                 self._active_layers.remove(task_id)
-            # Remove from task_ids dict
-            for name, tid in list(self._task_ids.items()):
+            # Remove from task_ids dict (safe: the loop stops right after del)
+            for name, tid in self._task_ids.items():
                 if tid == task_id:
                     del self._task_ids[name]
                     break
