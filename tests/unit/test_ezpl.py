@@ -584,6 +584,44 @@ class TestCompatibilityHooks:
             classic_logger.propagate = original_propagate
             classic_logger.setLevel(original_level)
 
+    def test_should_write_record_once_when_named_and_root_bridges_overlap(
+        self, temp_log_file: Path
+    ) -> None:
+        """A record seen by a named bridge and the root bridge is logged once."""
+        logger_name = "tests.classic.overlap"
+        marker = "overlapping-bridges-marker"
+        named_logger = logging.getLogger(logger_name)
+        root_logger = logging.getLogger()
+        original_root_handlers = list(root_logger.handlers)
+        original_root_level = root_logger.level
+        original_propagate = named_logger.propagate
+        original_level = named_logger.level
+        app_records: list[logging.LogRecord] = []
+
+        class _Collector(logging.Handler):
+            def emit(self, record: logging.LogRecord) -> None:
+                app_records.append(record)
+
+        app_handler = _Collector()
+        try:
+            root_logger.addHandler(app_handler)
+            ezpl = Ezpl(log_file=temp_log_file, hook_logger=True)
+            ezpl.set_compatibility_hooks(
+                hook_logger=True, hook_printer=True, logger_names=[logger_name]
+            )
+
+            named_logger.warning(marker)
+
+            Ezpl.reset()
+            content = temp_log_file.read_text(encoding="utf-8")
+            assert content.count(marker) == 1
+            assert [r.getMessage() for r in app_records] == [marker]
+        finally:
+            root_logger.handlers = original_root_handlers
+            root_logger.setLevel(original_root_level)
+            named_logger.propagate = original_propagate
+            named_logger.setLevel(original_level)
+
 
 class TestGetters:
     """Tests for getter methods."""
