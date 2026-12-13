@@ -102,7 +102,9 @@ jobs:
           enable-cache: true
 
       # No --no-build here: the `deploy` group pulls the mike fork from git,
-      # which uv has to build. Every other job keeps --no-build.
+      # which uv has to build (commit pinned in uv.lock). This is the only
+      # build allowed; the mike steps below run with --no-sync so they never
+      # resolve or build anything. Every other job keeps --no-build.
       - run: uv sync --frozen --group docs --group test --group deploy
 
       - name: Generate coverage report
@@ -141,17 +143,17 @@ jobs:
         env:
           DOCS_VERSION: ${{ steps.docs_version.outputs.version }}
         run: |
-          uv run --frozen --group deploy mike deploy --push --update-aliases "$DOCS_VERSION" latest
-          uv run --frozen --group deploy mike set-default --push latest
+          uv run --no-sync mike deploy --push --update-aliases "$DOCS_VERSION" latest
+          uv run --no-sync mike set-default --push latest
 
       # skip → refresh the `dev` alias so main stays visible between releases.
       - name: Deploy dev docs (skip)
         if: inputs.tag_action == 'skip'
-        run: uv run --frozen --group deploy mike deploy --push --update-aliases dev
+        run: uv run --no-sync mike deploy --push --update-aliases dev
 
       # preview → build the versioned site WITHOUT pushing, to validate config.
       - name: Validate docs build (preview)
         if: inputs.tag_action == 'preview'
         env:
           DOCS_VERSION: ${{ steps.docs_version.outputs.version }}
-        run: uv run --frozen --group deploy mike deploy --update-aliases "$DOCS_VERSION" latest
+        run: uv run --no-sync mike deploy --update-aliases "$DOCS_VERSION" latest
