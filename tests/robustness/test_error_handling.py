@@ -225,10 +225,11 @@ class TestInvalidInputs:
             ezpl.set_level("INVALID_LEVEL")
 
     def test_should_raise_error_when_file_path_contains_invalid_characters_on_windows(
-        self,
+        self, tmp_path: Path
     ) -> None:
         """Invalid path characters should raise on Windows only."""
-        invalid_path = Path('<>:"|?*')  # Invalid Windows characters
+        # POSIX accepts these characters and creates the file: keep it in tmp_path
+        invalid_path = tmp_path / '<>:"|?*'  # Invalid Windows characters
         if sys.platform == "win32":
             with pytest.raises((OSError, FileOperationError)):
                 _ = Ezpl(log_file=invalid_path)

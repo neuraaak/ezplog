@@ -79,7 +79,7 @@ from .types import (
 __author__ = "Neuraaak"
 __maintainer__ = "Neuraaak"
 __description__ = "A module for easier logging"
-__python_requires__ = ">=3.11"
+__python_requires__ = ">=3.13"
 __keywords__ = ["logging", "rich", "loguru", "console", "file"]
 __url__ = "https://github.com/neuraaak/ezplog"
 __repository__ = "https://github.com/neuraaak/ezplog"
@@ -88,9 +88,9 @@ __repository__ = "https://github.com/neuraaak/ezplog"
 # PYTHON VERSION CHECK
 # ///////////////////////////////////////////////////////////////
 
-if sys.version_info < (3, 11):  # noqa: UP036
+if sys.version_info < (3, 13):  # noqa: UP036
     raise RuntimeError(
-        f"Ezpl {__version__} requires Python 3.11 or higher. "
+        f"Ezpl {__version__} requires Python 3.13 or higher. "
         f"Current version: {sys.version}"
     )
 
