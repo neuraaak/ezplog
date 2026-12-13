@@ -39,7 +39,7 @@ from unittest.mock import patch
 import pytest
 
 # Local imports
-from ezplog import Ezpl
+from ezplog import Ezpl, InterceptHandler
 from ezplog.core.exceptions import FileOperationError, ValidationError
 from ezplog.lib_mode import get_logger, get_printer
 
@@ -621,6 +621,81 @@ class TestCompatibilityHooks:
             root_logger.setLevel(original_root_level)
             named_logger.propagate = original_propagate
             named_logger.setLevel(original_level)
+
+    def test_should_keep_application_handler_when_root_bridge_is_removed(
+        self,
+    ) -> None:
+        """Removing the bridge must not remove an InterceptHandler the app owns."""
+        root_logger = logging.getLogger()
+        original_handlers = list(root_logger.handlers)
+        original_level = root_logger.level
+        app_handler = InterceptHandler()
+
+        try:
+            root_logger.addHandler(app_handler)
+            root_logger.setLevel(logging.WARNING)
+            ezpl = Ezpl(hook_logger=True)
+
+            ezpl.set_compatibility_hooks(hook_logger=False, hook_printer=True)
+
+            assert app_handler in root_logger.handlers
+            assert root_logger.level == logging.WARNING
+        finally:
+            root_logger.handlers = original_handlers
+            root_logger.setLevel(original_level)
+
+    def test_should_restore_named_logger_settings_when_bridge_is_removed(
+        self,
+    ) -> None:
+        """Removing a named bridge restores level, propagate and handlers."""
+        logger_name = "tests.classic.restore"
+        named_logger = logging.getLogger(logger_name)
+        original_handlers = list(named_logger.handlers)
+        original_level = named_logger.level
+        original_propagate = named_logger.propagate
+        app_handler = logging.NullHandler()
+
+        try:
+            named_logger.handlers = [app_handler]
+            named_logger.setLevel(logging.ERROR)
+            named_logger.propagate = False
+            ezpl = Ezpl()
+            ezpl.set_compatibility_hooks(
+                hook_logger=True, hook_printer=True, logger_names=[logger_name]
+            )
+            assert named_logger.propagate is True
+
+            ezpl.set_compatibility_hooks(
+                hook_logger=False, hook_printer=True, logger_names=[logger_name]
+            )
+
+            assert named_logger.handlers == [app_handler]
+            assert named_logger.level == logging.ERROR
+            assert named_logger.propagate is False
+        finally:
+            named_logger.handlers = original_handlers
+            named_logger.setLevel(original_level)
+            named_logger.propagate = original_propagate
+
+    def test_should_keep_level_changed_by_application_when_bridge_is_removed(
+        self,
+    ) -> None:
+        """A level the app set after hooking is not overwritten on removal."""
+        root_logger = logging.getLogger()
+        original_handlers = list(root_logger.handlers)
+        original_level = root_logger.level
+
+        try:
+            root_logger.setLevel(logging.WARNING)
+            ezpl = Ezpl(hook_logger=True)
+            root_logger.setLevel(logging.INFO)
+
+            ezpl.set_compatibility_hooks(hook_logger=False, hook_printer=True)
+
+            assert root_logger.level == logging.INFO
+        finally:
+            root_logger.handlers = original_handlers
+            root_logger.setLevel(original_level)
 
 
 class TestGetters:
