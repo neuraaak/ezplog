@@ -243,6 +243,26 @@ class TestFileOperations:
         ezpl.set_log_file(new_file)
         assert ezpl._log_file == new_file
 
+    def test_should_keep_current_sink_when_set_log_file_destination_is_invalid(
+        self, temp_log_file: Path, temp_dir: Path
+    ) -> None:
+        """A failed switch keeps the old path, its config and file logging."""
+        ezpl = Ezpl(log_file=temp_log_file)
+        blocker = temp_dir / "blocker"
+        blocker.write_text("", encoding="utf-8")
+        # The parent "directory" is a regular file, so the new sink cannot open
+        invalid_file = blocker / "sub" / "new.log"
+
+        with pytest.raises(FileOperationError):
+            ezpl.set_log_file(invalid_file)
+
+        assert ezpl.get_log_file() == temp_log_file
+        assert ezpl.get_config().get("log-file") != str(invalid_file)
+        ezpl.get_logger().info("still logged after failed switch")
+        assert "still logged after failed switch" in temp_log_file.read_text(
+            encoding="utf-8"
+        )
+
     def test_should_return_log_file_config_entry_when_get_log_file_is_called(
         self, temp_log_file: Path
     ) -> None:
