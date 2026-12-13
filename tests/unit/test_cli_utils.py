@@ -8,6 +8,7 @@ Unit tests for CLI utility modules.
 
 Tests cover:
 - UserEnvManager behavior and error paths
+- LogParser trailing-entry retrieval
 - LogStatistics aggregation and fallback behavior
 """
 
@@ -21,7 +22,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 # Local imports
-from ezplog.cli.utils import LogStatistics, UserEnvManager
+from ezplog.cli.utils import LogParser, LogStatistics, UserEnvManager
 
 # ///////////////////////////////////////////////////////////////
 # TESTS
@@ -62,6 +63,49 @@ class TestUserEnvManager:
 
         with patch.object(manager, "_load_env_file", side_effect=ValueError("bad")):
             assert manager.remove_all_user_env() is False
+
+
+def _write_numbered_log(path: Path, count: int) -> Path:
+    """Write ``count`` INFO entries whose messages are ``msg 1`` .. ``msg N``."""
+    path.write_text(
+        "".join(
+            f"2026-02-14 10:00:00 | INFO      | app:main:10 - msg {i}\n"
+            for i in range(1, count + 1)
+        ),
+        encoding="utf-8",
+    )
+    return path
+
+
+class TestLogParserLastLines:
+    """Tests for LogParser.get_last_lines."""
+
+    def test_should_return_trailing_entries_in_order_when_log_is_longer(
+        self, temp_dir: Path
+    ) -> None:
+        """Return only the last N entries, oldest first."""
+        parser = LogParser(_write_numbered_log(temp_dir / "tail.log", 10))
+
+        entries = parser.get_last_lines(3)
+
+        assert [e.message for e in entries] == ["msg 8", "msg 9", "msg 10"]
+
+    def test_should_return_all_entries_when_log_is_shorter_than_limit(
+        self, temp_dir: Path
+    ) -> None:
+        """Return every entry when fewer than N exist."""
+        parser = LogParser(_write_numbered_log(temp_dir / "short.log", 2))
+
+        assert len(parser.get_last_lines(5)) == 2
+
+    def test_should_return_empty_list_when_limit_is_zero_or_negative(
+        self, temp_dir: Path
+    ) -> None:
+        """A zero or negative limit returns no entries."""
+        parser = LogParser(_write_numbered_log(temp_dir / "zero.log", 5))
+
+        assert parser.get_last_lines(0) == []
+        assert parser.get_last_lines(-2) == []
 
 
 class TestLogStatistics:
