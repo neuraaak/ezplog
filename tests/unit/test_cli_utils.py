@@ -132,7 +132,39 @@ class TestLogStatistics:
         assert file_info["line_count"] == 2
         assert file_info["size_bytes"] > 0
 
-    def test_should_return_fallback_file_info_when_get_entries_raises_error(
+    def test_should_aggregate_dates_and_buckets_in_one_pass(
+        self, temp_dir: Path
+    ) -> None:
+        """Compute date range and hour/day/minute buckets from a single read."""
+        log_file = temp_dir / "buckets.log"
+        log_file.write_text(
+            "2026-02-14 10:05:00 | INFO      | app:main:10 - a\n"
+            "2026-02-14 10:05:30 | INFO      | app:main:10 - b\n"
+            "2026-02-14 11:00:00 | WARNING   | app:main:10 - c\n"
+            "2026-02-15 09:00:00 | ERROR     | app:main:10 - d\n",
+            encoding="utf-8",
+        )
+        stats = LogStatistics(log_file)
+
+        with patch.object(stats.parser, "parse", wraps=stats.parser.parse) as parse_spy:
+            all_stats = stats.get_all_stats()
+
+        assert parse_spy.call_count == 1
+        date_range = all_stats["file_info"]["date_range"]
+        assert date_range["first"].isoformat() == "2026-02-14T10:05:00"
+        assert date_range["last"].isoformat() == "2026-02-15T09:00:00"
+        assert all_stats["temporal_distribution_hour"] == {
+            "2026-02-14 10:00": 2,
+            "2026-02-14 11:00": 1,
+            "2026-02-15 09:00": 1,
+        }
+        assert all_stats["temporal_distribution_day"] == {
+            "2026-02-14": 3,
+            "2026-02-15": 1,
+        }
+        assert stats.get_temporal_distribution("minute")["2026-02-14 10:05"] == 2
+
+    def test_should_return_fallback_file_info_when_aggregation_raises_error(
         self, temp_dir: Path
     ) -> None:
         """Return fallback file info structure when stats computation fails."""
@@ -143,7 +175,7 @@ class TestLogStatistics:
         )
 
         stats = LogStatistics(log_file)
-        with patch.object(stats, "_get_entries", side_effect=ValueError("broken")):
+        with patch.object(stats, "_get_aggregates", side_effect=ValueError("broken")):
             file_info = stats.get_file_info()
 
         assert file_info["line_count"] == 0
