@@ -23,6 +23,7 @@ import os
 import subprocess
 import sys
 import tomllib
+import webbrowser
 from pathlib import Path
 from unittest.mock import patch
 
@@ -31,7 +32,7 @@ import pytest
 from typer.testing import CliRunner
 
 # Local imports
-from ezplog import Ezpl
+from ezplog import Ezpl, __version__
 from ezplog.cli.main import cli
 from ezplog.cli.utils import UserEnvManager
 from ezplog.config import ConfigurationManager
@@ -74,12 +75,13 @@ class TestCLIWithEzpl:
         assert result.exit_code == 0
         assert "version" in result.output.lower() or "ezpl" in result.output.lower()
 
+    @pytest.mark.parametrize("opened", [True, False])
     def test_should_open_docs_when_docs_command_is_invoked(
-        self, cli_runner: CliRunner
+        self, cli_runner: CliRunner, opened: bool
     ) -> None:
         """Test docs command."""
         with patch(
-            "ezplog.cli.commands._docs.webbrowser.open", return_value=True
+            "ezplog.cli.commands._docs.webbrowser.open", return_value=opened
         ) as mocked_open:
             result = cli_runner.invoke(cli, ["docs"])
 
@@ -88,7 +90,25 @@ class TestCLIWithEzpl:
             "documentation" in result.output.lower()
             or "https://" in result.output.lower()
         )
-        mocked_open.assert_called_once_with("https://neuraaak.github.io/ezplog/", new=2)
+        mocked_open.assert_called_once_with(
+            f"https://neuraaak.github.io/ezplog/{__version__}/", new=2
+        )
+        url = f"https://neuraaak.github.io/ezplog/{__version__}/"
+        assert result.output.strip() == (
+            f"Opened documentation: {url}" if opened else url
+        )
+
+    @pytest.mark.parametrize("error", [OSError, RuntimeError, webbrowser.Error])
+    def test_should_report_error_when_docs_browser_fails(
+        self, cli_runner: CliRunner, error: type[Exception]
+    ) -> None:
+        with patch(
+            "ezplog.cli.commands._docs.webbrowser.open",
+            side_effect=error("Browser unavailable"),
+        ):
+            result = cli_runner.invoke(cli, ["docs"])
+        assert result.exit_code == 1
+        assert "Error: Browser unavailable" in result.output
 
     def test_should_list_log_files_when_logs_list_command_is_invoked(
         self, cli_runner: CliRunner, temp_log_file: Path
