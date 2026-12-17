@@ -46,7 +46,14 @@ ezpl [OPTIONS] COMMAND [ARGS]...
 
 | Command        | Description                                 |
 | :------------- | :------------------------------------------ |
-| `ezpl docs`    | Open the online documentation website.      |
+| `ezpl docs`    | Open docs for the installed package version. |
+
+### Versioned documentation
+
+`ezpl docs` opens `https://neuraaak.github.io/ezplog/<version>/`, using the
+installed package version. If no browser is available, it prints the same URL.
+The matching docs must already be published; there is no fallback to `latest`
+or `unreleased`.
 
 ## 🧪 Examples
 

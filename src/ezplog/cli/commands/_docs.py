@@ -3,7 +3,7 @@
 # Project: ezpl
 # ///////////////////////////////////////////////////////////////
 
-"""CLI command for opening ezqt-widgets online documentation."""
+"""CLI command for opening ezplog online documentation."""
 
 from __future__ import annotations
 
@@ -16,11 +16,13 @@ import webbrowser
 # Third-party imports
 import typer
 
+from ..._version import __version__
+
 # ///////////////////////////////////////////////////////////////
 # CONSTANTS
 # ///////////////////////////////////////////////////////////////
 
-DOCS_URL = "https://neuraaak.github.io/ezplog/"
+DOCS_URL = f"https://neuraaak.github.io/ezplog/{__version__}/"
 
 
 # ///////////////////////////////////////////////////////////////
@@ -29,7 +31,7 @@ DOCS_URL = "https://neuraaak.github.io/ezplog/"
 
 
 def docs_command() -> None:
-    """Open the ezplog documentation website in the default browser."""
+    """Open documentation for the installed ezplog version in the default browser."""
     try:
         opened = webbrowser.open(DOCS_URL, new=2)
     except (OSError, RuntimeError, webbrowser.Error) as e:
