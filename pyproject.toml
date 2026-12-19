@@ -94,7 +94,6 @@ dev = [
     "pip-audit>=2.10,<3",
 
     # Build
-    "build>=1.4,<2",
     "twine>=7.0,<8",
 ]
 
