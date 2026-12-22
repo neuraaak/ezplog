@@ -51,6 +51,17 @@ pytest
 zensical build --strict
 ```
 
+### 6. Regenerate the interactive widgets
+
+The demo and the [snippet generator](../examples/index.md#build-your-own-snippet)
+are generated from `docs/examples/nightly_import.py` and the ezplog sources, by
+running them with a fixed clock. A test fails while the fragments are out of
+date.
+
+```bash
+uv run poe docs-widgets
+```
+
 ## ✅ Quality gate checklist
 
 - [ ] `ruff format src tests` and `ruff check src tests` complete without errors.

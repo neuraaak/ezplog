@@ -11,16 +11,16 @@ Build a working ezplog setup in less than 5 minutes.
 
 ### 1. Install ezplog
 
-=== "pip"
-
-    ```bash
-    pip install ezplog
-    ```
-
 === "uv"
 
     ```bash
     uv add ezplog
+    ```
+
+=== "pip"
+
+    ```bash
+    pip install ezplog
     ```
 
 ### 2. Initialize app mode once
@@ -69,6 +69,13 @@ ezpl.get_logger().info("Written to app.log")
 ??? tip "✅ Success check"
     You should see one console message and one log entry in `app.log`.
 
+### 4. See what each call produces
+
+This longer script also prints a table and receives a warning from a library
+that only knows the standard `logging` module. The results come from a real run.
+
+--8<-- "includes/logging-demo.md"
+
 ## ✅ What you built
 
 You now have one app-level logging configuration with unified console and file output.
@@ -76,6 +83,7 @@ Library loggers and printers are routed through explicit compatibility hooks.
 
 ## ➡️ Next steps
 
+- [Build your own snippet](examples/index.md#build-your-own-snippet)
 - [How to configure compatibility hooks](guides/configuration.md)
 - [How to contribute changes locally](guides/development.md)
 - [How to run and extend tests](guides/testing.md)

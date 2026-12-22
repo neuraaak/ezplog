@@ -1,4 +1,37 @@
+---
+hide:
+  - navigation
+  - toc
+---
+
+<div class="ez-hero" markdown>
+
+![](assets/logo-min.png){ .ez-hero__logo }
+
 # Ezplog
+
+Readable in the console. Kept on disk. Set up once.
+{ .ez-hero__tagline }
+
+[Get started](getting-started.md){ .md-button .md-button--primary }
+[Build your snippet](examples/index.md#build-your-own-snippet){ .md-button }
+
+<div class="ez-hero__flow" markdown>
+
+1. [`Ezpl()`](getting-started.md)
+2. [Console](api/reference/printer.md)
+3. [`app.log`](api/reference/logger.md)
+
+</div>
+
+</div>
+
+--8<-- "includes/logging-demo.md"
+
+Each statement lights up when its result appears. The console output and the log file come from a real run.
+{ .ez-demo__caption }
+
+**Ezplog** is a Python logging framework that pairs Rich console output with loguru log files, and lets libraries join in without configuring anything.
 
 [![PyPI version](https://img.shields.io/pypi/v/ezplog?style=flat&logo=pypi&logoColor=white&cacheSeconds=900)](https://pypi.org/project/ezplog/)
 [![Python versions](https://img.shields.io/badge/python-3.13%20%7C%203.14%20%7C%203.15-blue?style=flat&logo=python&logoColor=white&cacheSeconds=900)](https://pypi.org/project/ezplog/)
@@ -11,22 +44,18 @@
 [![type checker](https://img.shields.io/badge/type%20checker-ty-261230?style=flat&logo=astral&logoColor=white&cacheSeconds=900)](https://github.com/astral-sh/ty)
 [![tests](https://img.shields.io/badge/tests-pytest-0A9EDC?style=flat&logo=pytest&logoColor=white&cacheSeconds=900)](https://github.com/pytest-dev/pytest)
 
-![Ezplog Logo](https://raw.githubusercontent.com/neuraaak/ezplog/refs/heads/main/docs/assets/logo-min.png)
-
-**ezplog** is a modern Python logging framework combining Rich console rendering and loguru file logging with an explicit app/lib compatibility model.
-
 ## 🚀 Quick start
-
-=== "pip"
-
-    ```bash
-    pip install ezplog
-    ```
 
 === "uv"
 
     ```bash
     uv add ezplog
+    ```
+
+=== "pip"
+
+    ```bash
+    pip install ezplog
     ```
 
 ```python
@@ -42,22 +71,70 @@ ezpl.get_printer().success("Ready")  # (2)!
 
 ## ✨ Key features
 
-- Unified singleton API for console and file logging.
-- Rich output patterns, JSON, tables, panels, and progress tools.
-- Loguru file sink with rotation, retention, and compression.
-- Explicit compatibility hooks between app mode and lib mode.
-- Configuration priority: arguments, environment, file, defaults.
+- [Rich console output](api/reference/printer.md): colored patterns, tables, panels, JSON and progress tools.
+- [Log files that stay manageable](api/reference/logger.md): a loguru sink with rotation, retention and compression.
+- [Works with existing loggers](concepts/dual-mode.md): explicit hooks between app mode, lib mode and the standard logging module.
+- [One configuration](guides/configuration.md): arguments, then environment, then file, then defaults.
 
 ## 📚 Documentation
 
-| Section                               | Description                                             |
-| :------------------------------------ | :------------------------------------------------------ |
-| [Getting Started](getting-started.md) | Tutorial for a working setup in a few minutes.          |
-| [User Guides](guides/index.md)        | Task-focused configuration and operational recipes.     |
-| [Concepts](concepts/index.md)         | Architecture rationale and mode interactions.           |
-| [API Reference](api/index.md)         | Curated API map and auto-generated technical reference. |
-| [CLI Reference](cli/index.md)         | Command and option reference for the CLI.               |
-| [Examples](examples/index.md)         | Copy-paste runnable scenarios.                          |
+<div class="grid cards" markdown>
+
+- :material-rocket-launch: **[Getting started](getting-started.md)**
+
+    ---
+
+    Tutorial for a working setup in a few minutes.
+
+- :material-lightbulb-on: **[Concepts](concepts/index.md)**
+
+    ---
+
+    Architecture rationale and mode interactions.
+
+- :material-map: **[User guides](guides/index.md)**
+
+    ---
+
+    Task-focused configuration and operational recipes.
+
+- :material-api: **[API reference](api/index.md)**
+
+    ---
+
+    Curated API map and auto-generated technical reference.
+
+- :material-console: **[CLI reference](cli/index.md)**
+
+    ---
+
+    Command and option reference for the CLI.
+
+- :material-code-braces: **[Examples](examples/index.md)**
+
+    ---
+
+    A snippet generator and copy-paste runnable scenarios.
+
+- :material-graph: **[Architecture](architecture.md)**
+
+    ---
+
+    Import graph of the package, generated from code.
+
+- :material-shield-check: **[Coverage](coverage.md)**
+
+    ---
+
+    Test coverage report of the package.
+
+- :material-history: **[Changelog](changelog.md)**
+
+    ---
+
+    Released versions and their changes.
+
+</div>
 
 ## 📋 Requirements
 

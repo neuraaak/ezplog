@@ -2,6 +2,11 @@
 
 Configure ezplog so application logs and library logs follow one consistent policy.
 
+!!! tip "Generate your configuration"
+
+    [Build your own snippet](../examples/index.md#build-your-own-snippet) writes
+    the Python code and the matching `config.json` for the options you pick.
+
 ## 🔧 Prerequisites
 
 - ezplog installed
