@@ -18,7 +18,7 @@ Readable in the console. Kept on disk. Set up once.
 
 <div class="ez-hero__flow" markdown>
 
-1. [`ezpl.info()`](getting-started.md)
+1. [`Ezpl()`](getting-started.md)
 2. [Console](api/reference/printer.md)
 3. [`app.log`](api/reference/logger.md)
 
