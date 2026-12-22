@@ -221,6 +221,7 @@
 
 /* Box-drawing characters must touch from one line to the next. */
 .md-typeset figure.ezplog-window--terminal pre {
+  color: var(--ezplog-ink-text);
   line-height: 1.35;
 }
 
@@ -228,10 +229,6 @@
   --ezplog-caption: var(--ezplog-ink-muted);
   --ezplog-line: var(--ezplog-ink-line);
   background-color: var(--ezplog-ink);
-}
-
-.md-typeset figure.ezplog-window--terminal pre {
-  color: var(--ezplog-ink-text);
 }
 
 .md-typeset .ezplog-window--paper {
