@@ -31,7 +31,7 @@ function demoSchedule(demo, lines) {
     for (; line < last; line += 1) typed += lines[line].textContent.length;
     const at = time + (typed - from) * DEMO_MS_PER_CHAR;
     const step = {
-      label: lines[first - 1].textContent.match(/[\w.]+(?=\()/)[0],
+      label: lines[first - 1].textContent.split("(")[0].trim().split(" ").at(-1),
       first, last, results, from, to: typed, start: time, at,
       end: at + DEMO_PAUSE_AFTER_RESULT,
       lines: lines.slice(first - 1, last),

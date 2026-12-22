@@ -5,11 +5,17 @@
   --ez-secondary: #7b3f98;
   --ez-button: linear-gradient(100deg, #b8430f, #7b3f98);
   --ez-terminal-accent: #ff9d68;
+  --ez-orange: #ff8a4c;
+  --ez-level: #b8430f;
+  --ez-sheet: #fff8f2;
+  --ez-lit: color-mix(in srgb, var(--ez-orange) 22%, transparent);
 }
 
 [data-md-color-scheme="slate"] {
   --ez-primary: #ff9d68;
   --ez-secondary: #c79bf2;
+  --ez-level: #ff9d68;
+  --ez-sheet: #231c1d;
 }
 
 /* ---- Hero background ---- */
@@ -56,18 +62,6 @@
 }
 
 /* ---- Demo ---- */
-
-:root {
-  --ez-orange: #ff8a4c;
-  --ez-level: #b8430f;
-  --ez-sheet: #fff8f2;
-  --ez-lit: color-mix(in srgb, var(--ez-orange) 22%, transparent);
-}
-
-[data-md-color-scheme="slate"] {
-  --ez-level: #ff9d68;
-  --ez-sheet: #231c1d;
-}
 
 /* Also the background in generate_docs_widgets.py, where Rich blends the dim
    styles with it. */
@@ -188,4 +182,9 @@
 
 .ez-generator [data-token] {
   white-space: pre;
+}
+
+/* The edit button floats: it would push the header of the home page aside. */
+.md-content__inner:has(.ez-hero) > .md-content__button {
+  display: none;
 }
