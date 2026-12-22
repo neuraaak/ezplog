@@ -28,12 +28,12 @@
         
       
       
-      <link rel="icon" href="../assets/images/favicon.png">
+      <link rel="icon" href="../assets/favicon.ico">
       <meta name="generator" content="zensical-0.1.6">
     
     
       
-        <title>Getting Started - ezplog</title>
+        <title>Getting Started - Ezplog Documentation</title>
       
     
     
@@ -65,7 +65,9 @@
       
     
     
-      <link rel="stylesheet" href="../stylesheets/extra.css">
+      <link rel="stylesheet" href="../stylesheets/ez-base.css">
+    
+      <link rel="stylesheet" href="../stylesheets/theme.css">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -128,10 +130,9 @@
 
 <header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="./.." title="ezplog" class="md-header__button md-logo" aria-label="ezplog" data-md-component="logo">
+    <a href="./.." title="Ezplog Documentation" class="md-header__button md-logo" aria-label="Ezplog Documentation" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <img src="../assets/logo-min.png" alt="Ezplog Documentation">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -143,7 +144,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            ezplog
+            Ezplog Documentation
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -162,9 +163,19 @@
     
     
     
-    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
     
-      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
       </label>
     
@@ -172,9 +183,9 @@
     
     
     
-    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
     
-      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
       </label>
     
@@ -482,13 +493,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="./.." title="ezplog" class="md-nav__button md-logo" aria-label="ezplog" data-md-component="logo">
+    <a href="./.." title="Ezplog Documentation" class="md-nav__button md-logo" aria-label="Ezplog Documentation" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <img src="../assets/logo-min.png" alt="Ezplog Documentation">
 
     </a>
-    ezplog
+    Ezplog Documentation
   </label>
   
     <div class="md-nav__source">
@@ -646,6 +656,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         3. Verify library compatibility
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-see-what-each-call-produces" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. See what each call produces
       </span>
     </span>
   </a>
@@ -1587,6 +1608,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#4-see-what-each-call-produces" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. See what each call produces
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1639,6 +1671,14 @@
                   
 
   
+    <a href="https://github.com/neuraaak/ezplog/edit/main/docs/getting-started.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.71 7.04c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.37-.39-1.02-.39-1.41 0l-1.84 1.83 3.75 3.75M3 17.25V21h3.75L17.81 9.93l-3.75-3.75z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
   
 
 
@@ -1651,14 +1691,14 @@
 </ul>
 <h2 id="steps">📝 Steps<a class="headerlink" href="#steps" title="Anchor link to this section">&para;</a></h2>
 <h3 id="1-install-ezplog">1. Install ezplog<a class="headerlink" href="#1-install-ezplog" title="Anchor link to this section">&para;</a></h3>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">pip</label><label for="__tabbed_1_2">uv</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">uv</label><label for="__tabbed_1_2">pip</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>ezplog
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>add<span class="w"> </span>ezplog
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>add<span class="w"> </span>ezplog
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span>ezplog
 </span></code></pre></div>
 </div>
 </div>
@@ -1707,16 +1747,79 @@
 <summary>✅ Success check</summary>
 <p>You should see one console message and one log entry in <code>app.log</code>.</p>
 </details>
+<h3 id="4-see-what-each-call-produces">4. See what each call produces<a class="headerlink" href="#4-see-what-each-call-produces" title="Anchor link to this section">&para;</a></h3>
+<p>This longer script also prints a table and receives a warning from a library
+that only knows the standard <code>logging</code> module. The results come from a real run.</p>
+<!-- Generated by `uv run poe docs-widgets`. Do not edit. -->
+
+<div class="ez-demo">
+<div class="ez-demo__stage">
+<div class="ez-window">
+<div class="language-python highlight"><span class="filename">nightly_import.py</span><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ezplog</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ezpl</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">ezpl</span> <span class="o">=</span> <span class="n">Ezpl</span><span class="p">(</span><span class="n">log_file</span><span class="o">=</span><span class="s2">"app.log"</span><span class="p">,</span> <span class="n">log_level</span><span class="o">=</span><span class="s2">"DEBUG"</span><span class="p">)</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">printer</span> <span class="o">=</span> <span class="n">ezpl</span><span class="o">.</span><span class="n">get_printer</span><span class="p">()</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">logger</span> <span class="o">=</span> <span class="n">ezpl</span><span class="o">.</span><span class="n">get_logger</span><span class="p">()</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">printer</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">"Nightly import"</span><span class="p">)</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Import started"</span><span class="p">)</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="k">with</span> <span class="n">printer</span><span class="o">.</span><span class="n">manage_indent</span><span class="p">():</span>
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>    <span class="n">printer</span><span class="o">.</span><span class="n">detect</span><span class="p">(</span><span class="s2">"3 files in inbox/"</span><span class="p">)</span>
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>    <span class="n">printer</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"empty.csv has no rows, skipped"</span><span class="p">)</span>
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>
+</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="c1"># A library that only knows the standard logging module.</span>
+</span><span id="__span-5-17"><a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">"vendor.http"</span><span class="p">)</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Slow response: 2.4 s"</span><span class="p">)</span>
+</span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
+</span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="n">printer</span><span class="o">.</span><span class="n">print_table</span><span class="p">(</span>
+</span><span id="__span-5-20"><a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>    <span class="p">[</span>
+</span><span id="__span-5-21"><a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>        <span class="p">{</span><span class="s2">"File"</span><span class="p">:</span> <span class="s2">"orders.csv"</span><span class="p">,</span> <span class="s2">"Rows"</span><span class="p">:</span> <span class="mi">1840</span><span class="p">},</span>
+</span><span id="__span-5-22"><a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>        <span class="p">{</span><span class="s2">"File"</span><span class="p">:</span> <span class="s2">"clients.csv"</span><span class="p">,</span> <span class="s2">"Rows"</span><span class="p">:</span> <span class="mi">312</span><span class="p">},</span>
+</span><span id="__span-5-23"><a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>    <span class="p">],</span>
+</span><span id="__span-5-24"><a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>    <span class="n">title</span><span class="o">=</span><span class="s2">"Imported files"</span><span class="p">,</span>
+</span><span id="__span-5-25"><a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a><span class="p">)</span>
+</span><span id="__span-5-26"><a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>
+</span><span id="__span-5-27"><a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a><span class="n">printer</span><span class="o">.</span><span class="n">success</span><span class="p">(</span><span class="s2">"2152 rows imported"</span><span class="p">)</span>
+</span><span id="__span-5-28"><a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a><span class="n">logger</span><span class="o">.</span><span class="n">success</span><span class="p">(</span><span class="s2">"2152 rows imported"</span><span class="p">)</span>
+</span></code></pre></div>
+</div>
+<figure class="ez-window ez-terminal">
+<figcaption>Console</figcaption>
+<pre tabindex="0"><span class="ez-chunk" data-first="9" data-last="9"><span style="--i:0"><span style="color:#68dbeb;font-weight: bold">SYSTEM  </span><span style="color:#b6b3c6;"> │ </span>Nightly import
+</span></span><span class="ez-chunk" data-first="12" data-last="14"><span style="--i:0"><span style="color:#68dbeb;font-weight: bold">DETECT  </span><span style="color:#b6b3c6;"> │    &gt; </span>3 files in inbox/
+</span><span style="--i:1"><span style="color:#b6b3c6;font-weight: bold">DEBUG   </span><span style="color:#b6b3c6;"> │    &gt; </span>empty.csv has no rows, skipped
+</span></span><span class="ez-chunk" data-first="19" data-last="25"><span style="--i:0"><span style="font-weight: bold">Imported files        </span>
+</span><span style="--i:1"><span style="color:#b6b3c6;">╭─────────────┬──────╮</span>
+</span><span style="--i:2"><span style="color:#b6b3c6;">│</span><span style="font-weight: bold"> File        </span><span style="color:#b6b3c6;">│</span><span style="font-weight: bold"> Rows </span><span style="color:#b6b3c6;">│</span>
+</span><span style="--i:3"><span style="color:#b6b3c6;">├─────────────┼──────┤</span>
+</span><span style="--i:4"><span style="color:#b6b3c6;">│</span><span style="color:#68dbeb;"> orders.csv  </span><span style="color:#b6b3c6;">│</span><span style="color:#68dbeb;"> 1840 </span><span style="color:#b6b3c6;">│</span>
+</span><span style="--i:5"><span style="color:#b6b3c6;">│</span><span style="color:#68dbeb;"> clients.csv </span><span style="color:#b6b3c6;">│</span><span style="color:#68dbeb;"> 312  </span><span style="color:#b6b3c6;">│</span>
+</span><span style="--i:6"><span style="color:#b6b3c6;">╰─────────────┴──────╯</span>
+</span></span><span class="ez-chunk" data-first="27" data-last="27"><span style="--i:0"><span style="color:#62e2a0;font-weight: bold">SUCCESS </span><span style="color:#b6b3c6;"> │ </span>2152 rows imported
+</span></span></pre>
+</figure>
+<figure class="ez-window ez-window--paper">
+<figcaption>app.log</figcaption>
+<pre tabindex="0"><span class="ez-chunk" data-first="10" data-last="10"><span style="--i:0"><span class="ez-log__meta">2026-01-15 02:00:00 |</span> <b data-level="INFO">INFO</b>       <span class="ez-log__meta">| nightly_import:module:10 -</span> Import started
+</span></span><span class="ez-chunk" data-first="17" data-last="17"><span style="--i:0"><span class="ez-log__meta">2026-01-15 02:00:01 |</span> <b data-level="WARNING">WARNING</b>    <span class="ez-log__meta">| nightly_import:module:17 -</span> Slow response: 2.4 s
+</span></span><span class="ez-chunk" data-first="28" data-last="28"><span style="--i:0"><span class="ez-log__meta">2026-01-15 02:00:02 |</span> <b data-level="SUCCESS">SUCCESS</b>    <span class="ez-log__meta">| nightly_import:module:28 -</span> 2152 rows imported
+</span></span></pre>
+</figure>
+</div>
+</div>
 <h2 id="what-you-built">✅ What you built<a class="headerlink" href="#what-you-built" title="Anchor link to this section">&para;</a></h2>
 <p>You now have one app-level logging configuration with unified console and file output.
 Library loggers and printers are routed through explicit compatibility hooks.</p>
 <h2 id="next-steps">➡️ Next steps<a class="headerlink" href="#next-steps" title="Anchor link to this section">&para;</a></h2>
 <ul>
-<li><a href="../guides/configuration/">How to configure compatibility hooks</a></li>
-<li><a href="../guides/development/">How to contribute changes locally</a></li>
-<li><a href="../guides/testing/">How to run and extend tests</a></li>
-<li><a href="../concepts/dual-mode/">App mode vs lib mode</a></li>
-<li><a href="../api/reference/ezpl/">Ezpl API</a></li>
+<li><a data-preview="" href="../examples/#build-your-own-snippet">Build your own snippet</a></li>
+<li><a data-preview="" href="../guides/configuration/">How to configure compatibility hooks</a></li>
+<li><a data-preview="" href="../guides/development/">How to contribute changes locally</a></li>
+<li><a data-preview="" href="../guides/testing/">How to run and extend tests</a></li>
+<li><a data-preview="" href="../concepts/dual-mode/">App mode vs lib mode</a></li>
+<li><a data-preview="" href="../api/reference/ezpl/">Ezpl API</a></li>
 </ul>
 
 
@@ -1850,7 +1953,7 @@ Library loggers and printers are routed through explicit compatibility hooks.</p
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["announce.dismiss","navigation.instant","navigation.instant.prefetch","navigation.instant.progress","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.footer","navigation.indexes","search.suggest","search.highlight","search.share","content.code.copy","content.code.select","content.code.annotate","content.footnote.tooltips","content.tabs.link","content.tooltips","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["announce.dismiss","navigation.instant","navigation.instant.prefetch","navigation.instant.progress","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.footer","navigation.indexes","navigation.tracking","search.suggest","search.highlight","search.share","content.action.edit","content.code.copy","content.code.select","content.code.annotate","content.footnote.tooltips","content.tabs.link","content.tooltips","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
     
     
       <script src="../assets/javascripts/bundle.6e080b7b.min.js"></script>
@@ -1861,6 +1964,10 @@ Library loggers and printers are routed through explicit compatibility hooks.</p
         <script src="../javascripts/vendor/tablesort.number.min.js"></script>
       
         <script src="../javascripts/tablesort.js"></script>
+      
+        <script src="../javascripts/logging-demo.js"></script>
+      
+        <script src="../javascripts/snippet-generator.js"></script>
       
     
   </body>

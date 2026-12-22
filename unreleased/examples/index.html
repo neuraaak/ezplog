@@ -28,12 +28,12 @@
         
       
       
-      <link rel="icon" href="../assets/images/favicon.png">
+      <link rel="icon" href="../assets/favicon.ico">
       <meta name="generator" content="zensical-0.1.6">
     
     
       
-        <title>Examples - ezplog</title>
+        <title>Examples - Ezplog Documentation</title>
       
     
     
@@ -65,7 +65,9 @@
       
     
     
-      <link rel="stylesheet" href="../stylesheets/extra.css">
+      <link rel="stylesheet" href="../stylesheets/ez-base.css">
+    
+      <link rel="stylesheet" href="../stylesheets/theme.css">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -128,10 +130,9 @@
 
 <header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="./.." title="ezplog" class="md-header__button md-logo" aria-label="ezplog" data-md-component="logo">
+    <a href="./.." title="Ezplog Documentation" class="md-header__button md-logo" aria-label="Ezplog Documentation" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <img src="../assets/logo-min.png" alt="Ezplog Documentation">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -143,7 +144,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            ezplog
+            Ezplog Documentation
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -162,9 +163,19 @@
     
     
     
-    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
     
-      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
       </label>
     
@@ -172,9 +183,9 @@
     
     
     
-    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
     
-      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
       </label>
     
@@ -482,13 +493,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="./.." title="ezplog" class="md-nav__button md-logo" aria-label="ezplog" data-md-component="logo">
+    <a href="./.." title="Ezplog Documentation" class="md-nav__button md-logo" aria-label="Ezplog Documentation" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <img src="../assets/logo-min.png" alt="Ezplog Documentation">
 
     </a>
-    ezplog
+    Ezplog Documentation
   </label>
   
     <div class="md-nav__source">
@@ -1407,6 +1417,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#build-your-own-snippet" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🧩 Build your own snippet
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#basic-application-setup" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1526,54 +1547,291 @@
                   
 
   
+    <a href="https://github.com/neuraaak/ezplog/edit/main/docs/examples/index.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.71 7.04c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.37-.39-1.02-.39-1.41 0l-1.84 1.83 3.75 3.75M3 17.25V21h3.75L17.81 9.93l-3.75-3.75z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
   
 
 
 <h1 id="examples">Examples<a class="headerlink" href="#examples" title="Anchor link to this section">&para;</a></h1>
 <p>Runnable ezplog scenarios for common integration patterns.</p>
-<h2 id="basic-application-setup">🚀 Basic application setup<a class="headerlink" href="#basic-application-setup" title="Anchor link to this section">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ezplog</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ezpl</span>
+<h2 id="build-your-own-snippet">🧩 Build your own snippet<a class="headerlink" href="#build-your-own-snippet" title="Anchor link to this section">&para;</a></h2>
+<p>Pick what you want to do and adjust the options, then copy the code. The
+defaults are the ones of ezplog.</p>
+<!-- Generated by `uv run poe docs-widgets`. Do not edit. -->
+
+<div class="ez-generator">
+<script type="application/json">[{"id": "configure", "label": "Configure an application", "detail": "Levels, rotation and retention", "file": "app.py", "config": true, "fields": [{"name": "log_file", "label": "Log file", "value": "ezpl.log", "key": "log-file"}, {"name": "log_level", "label": "Level", "value": "INFO", "key": "log-level", "choices": [{"value": "TRACE", "label": "TRACE"}, {"value": "DEBUG", "label": "DEBUG"}, {"value": "INFO", "label": "INFO"}, {"value": "SUCCESS", "label": "SUCCESS"}, {"value": "WARNING", "label": "WARNING"}, {"value": "ERROR", "label": "ERROR"}, {"value": "CRITICAL", "label": "CRITICAL"}]}, {"name": "file_logger_level", "label": "Level of the log file", "value": null, "choices": [{"value": null, "label": "Same"}, {"value": "DEBUG", "label": "DEBUG"}, {"value": "INFO", "label": "INFO"}, {"value": "ERROR", "label": "ERROR"}]}, {"name": "log_rotation", "label": "Start a new file", "value": null, "key": "log-rotation", "choices": [{"value": null, "label": "Never"}, {"value": "10 MB", "label": "10 MB"}, {"value": "1 day", "label": "1 day"}, {"value": "1 week", "label": "1 week"}]}, {"name": "log_retention", "label": "Keep old files", "value": null, "key": "log-retention", "choices": [{"value": null, "label": "Forever"}, {"value": "7 days", "label": "7 days"}, {"value": "1 month", "label": "1 month"}]}, {"name": "log_compression", "label": "Compress old files", "value": null, "key": "log-compression", "choices": [{"value": null, "label": "No"}, {"value": "zip", "label": "zip"}, {"value": "gz", "label": "gz"}, {"value": "tar.gz", "label": "tar.gz"}]}, {"name": "log_diagnose", "label": "Log the local variables of tracebacks", "value": false, "key": "log-diagnose"}, {"name": "lock_config", "label": "Lock the configuration", "value": false}], "lines": [{"text": "from ezplog import Ezpl"}, {"text": ""}, {"text": "ezpl = Ezpl("}, {"text": "    log_file={log_file},"}, {"text": "    log_level={log_level},", "unlessDefault": "log_level"}, {"text": "    file_logger_level={file_logger_level},", "unlessDefault": "file_logger_level"}, {"text": "    log_rotation={log_rotation},", "unlessDefault": "log_rotation"}, {"text": "    log_retention={log_retention},", "unlessDefault": "log_retention"}, {"text": "    log_compression={log_compression},", "unlessDefault": "log_compression"}, {"text": "    log_diagnose={log_diagnose},", "unlessDefault": "log_diagnose"}, {"text": "    lock_config={lock_config},", "unlessDefault": "lock_config"}, {"text": ")"}, {"text": ""}, {"text": "ezpl.get_printer().success(\"Ready\")"}, {"text": "ezpl.get_logger().info(\"Application started\")"}], "notes": [{"text": "Use either file: with config.json in place, Ezpl() needs no argument. An argument wins over the file."}, {"text": "The level of the log file has no effect in config.json, where log-level applies to both outputs: pass file_logger_level in Python.", "when": {"file_logger_level": ["DEBUG", "INFO", "ERROR"]}}, {"text": "Local variables can hold passwords and personal data. Use this for local debugging only.", "when": {"log_diagnose": [true]}}, {"text": "The lock is set in Python only: configure() is then refused without the token.", "when": {"lock_config": [true]}}]}, {"id": "hooks", "label": "Capture existing loggers", "detail": "Records of the standard logging module", "file": "app.py", "fields": [{"name": "scope", "label": "Loggers to capture", "value": "all", "choices": [{"value": "all", "label": "All"}, {"value": "one", "label": "One namespace"}]}, {"name": "namespace", "label": "Namespace", "value": "vendor.http", "when": {"scope": ["one"]}}, {"name": "log_file", "label": "Log file", "value": "ezpl.log"}, {"name": "hook_printer", "label": "Let libraries print to the console", "value": true}], "lines": [{"text": "import logging"}, {"text": ""}, {"text": "from ezplog import Ezpl"}, {"text": ""}, {"text": "Ezpl("}, {"text": "    log_file={log_file},"}, {"text": "    logger_names=[{namespace}],", "when": {"scope": ["one"]}}, {"text": "    hook_printer={hook_printer},", "unlessDefault": "hook_printer"}, {"text": ")"}, {"text": ""}, {"text": "# Existing code does not change."}, {"text": "logger = logging.getLogger({namespace})"}, {"text": "logger.warning(\"Slow response\")"}], "notes": [{"text": "Records of every standard logger go to the log file, from the INFO level up.", "when": {"scope": ["all"]}}, {"text": "Only this logger and its children go to the log file. Call its setLevel() to also receive records below WARNING.", "when": {"scope": ["one"]}}, {"text": "get_printer() of ezplog.lib_mode stays silent.", "when": {"hook_printer": [false]}}]}, {"id": "library", "label": "Instrument a library", "detail": "Silent until the application sets up ezplog", "file": "my_library.py", "fields": [{"name": "output", "label": "The library writes to", "value": "both", "choices": [{"value": "both", "label": "Both"}, {"value": "logger", "label": "The log file"}, {"value": "printer", "label": "The console"}]}, {"name": "name", "label": "Logger name", "value": "my_library", "when": {"output": ["both", "logger"]}}], "lines": [{"text": "from ezplog.lib_mode import get_logger, get_printer", "when": {"output": ["both"]}}, {"text": "from ezplog.lib_mode import get_logger", "when": {"output": ["logger"]}}, {"text": "from ezplog.lib_mode import get_printer", "when": {"output": ["printer"]}}, {"text": ""}, {"text": "logger = get_logger({name})", "when": {"output": ["both", "logger"]}}, {"text": "printer = get_printer()", "when": {"output": ["both", "printer"]}}, {"text": ""}, {"text": ""}, {"text": "def synchronize() -> None:"}, {"text": "    logger.info(\"Synchronization started\")", "when": {"output": ["both", "logger"]}}, {"text": "    printer.success(\"Synchronization done\")", "when": {"output": ["both", "printer"]}}], "notes": [{"text": "The library never configures anything: the application decides by creating Ezpl, before or after this import."}]}, {"id": "display", "label": "Display rich output", "detail": "Messages, tables, panels and JSON", "file": "app.py", "fields": [{"name": "element", "label": "Element", "value": "messages", "choices": [{"value": "messages", "label": "Messages"}, {"value": "table", "label": "Table"}, {"value": "panel", "label": "Panel"}, {"value": "json", "label": "JSON"}]}, {"name": "show_header", "label": "Show the column names", "value": true, "when": {"element": ["table"]}}, {"name": "panel", "label": "Kind", "value": "info", "choices": [{"value": "info", "label": "Info"}, {"value": "success", "label": "Success"}, {"value": "warning", "label": "Warning"}, {"value": "error", "label": "Error"}], "when": {"element": ["panel"]}}], "lines": [{"text": "from ezplog import Ezpl"}, {"text": ""}, {"text": "ezpl = Ezpl(log_file=\"ezpl.log\")"}, {"text": "printer = ezpl.get_printer()"}, {"text": ""}, {"text": "printer.system(\"Starting the service\")", "when": {"element": ["messages"]}}, {"text": "printer.detect(\"2 workers available\")", "when": {"element": ["messages"]}}, {"text": "printer.warning(\"Cache is empty\")", "when": {"element": ["messages"]}}, {"text": "printer.success(\"Service ready\")", "when": {"element": ["messages"]}}, {"text": "printer.wizard.table(", "when": {"element": ["table"]}}, {"text": "    [", "when": {"element": ["table"]}}, {"text": "        {\"Worker\": \"alpha\", \"Jobs\": 12},", "when": {"element": ["table"]}}, {"text": "        {\"Worker\": \"beta\", \"Jobs\": 9},", "when": {"element": ["table"]}}, {"text": "    ],", "when": {"element": ["table"]}}, {"text": "    title=\"Workers\",", "when": {"element": ["table"]}}, {"text": "    show_header={show_header},", "unlessDefault": "show_header", "when": {"element": ["table"]}}, {"text": ")", "when": {"element": ["table"]}}, {"text": "printer.wizard.info_panel(\"Backup\", \"3 files checked\")", "when": {"element": ["panel"], "panel": ["info"]}}, {"text": "printer.wizard.success_panel(\"Backup\", \"3 files checked\")", "when": {"element": ["panel"], "panel": ["success"]}}, {"text": "printer.wizard.warning_panel(\"Backup\", \"3 files checked\")", "when": {"element": ["panel"], "panel": ["warning"]}}, {"text": "printer.wizard.error_panel(\"Backup\", \"3 files checked\")", "when": {"element": ["panel"], "panel": ["error"]}}, {"text": "printer.print_json({\"worker\": \"alpha\", \"jobs\": 12, \"idle\": False})", "when": {"element": ["json"]}}], "notes": [{"text": "The printer writes to the console only. Use ezpl.get_logger() to write to the log file."}]}]</script>
+<div class="ez-generator__static">
+<div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Configure an application</label><label for="__tabbed_1_2">Capture existing loggers</label><label for="__tabbed_1_3">Instrument a library</label><label for="__tabbed_1_4">Display rich output</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-python highlight"><span class="filename">app.py</span><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ezplog</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ezpl</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">ezpl</span> <span class="o">=</span> <span class="n">Ezpl</span><span class="p">(</span><span class="n">log_file</span><span class="o">=</span><span class="s2">"app.log"</span><span class="p">,</span> <span class="n">hook_logger</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">hook_printer</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">printer</span> <span class="o">=</span> <span class="n">ezpl</span><span class="o">.</span><span class="n">get_printer</span><span class="p">()</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">logger</span> <span class="o">=</span> <span class="n">ezpl</span><span class="o">.</span><span class="n">get_logger</span><span class="p">()</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">printer</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Service started"</span><span class="p">)</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Service started"</span><span class="p">)</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">ezpl</span> <span class="o">=</span> <span class="n">Ezpl</span><span class="p">(</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">log_file</span><span class="o">=</span><span class="s2">"ezpl.log"</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">)</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">ezpl</span><span class="o">.</span><span class="n">get_printer</span><span class="p">()</span><span class="o">.</span><span class="n">success</span><span class="p">(</span><span class="s2">"Ready"</span><span class="p">)</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">ezpl</span><span class="o">.</span><span class="n">get_logger</span><span class="p">()</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Application started"</span><span class="p">)</span>
+</span></code></pre></div>
+<div class="language-json highlight"><span class="filename">config.json</span><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"log-dir"</span><span class="p">:</span><span class="w"> </span><span class="s2">"."</span><span class="p">,</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">"log-file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ezpl.log"</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>Use either file: with config.json in place, Ezpl() needs no argument. An argument wins over the file.</p>
+</div>
+<div class="tabbed-block">
+<div class="language-python highlight"><span class="filename">app.py</span><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ezplog</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ezpl</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">Ezpl</span><span class="p">(</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">log_file</span><span class="o">=</span><span class="s2">"ezpl.log"</span><span class="p">,</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">)</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Existing code does not change.</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">"vendor.http"</span><span class="p">)</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Slow response"</span><span class="p">)</span>
+</span></code></pre></div>
+<p>Records of every standard logger go to the log file, from the INFO level up.</p>
+</div>
+<div class="tabbed-block">
+<div class="language-python highlight"><span class="filename">my_library.py</span><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ezplog.lib_mode</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_logger</span><span class="p">,</span> <span class="n">get_printer</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"my_library"</span><span class="p">)</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">printer</span> <span class="o">=</span> <span class="n">get_printer</span><span class="p">()</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">synchronize</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Synchronization started"</span><span class="p">)</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">printer</span><span class="o">.</span><span class="n">success</span><span class="p">(</span><span class="s2">"Synchronization done"</span><span class="p">)</span>
+</span></code></pre></div>
+<p>The library never configures anything: the application decides by creating Ezpl, before or after this import.</p>
+</div>
+<div class="tabbed-block">
+<div class="language-python highlight"><span class="filename">app.py</span><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ezplog</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ezpl</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">ezpl</span> <span class="o">=</span> <span class="n">Ezpl</span><span class="p">(</span><span class="n">log_file</span><span class="o">=</span><span class="s2">"ezpl.log"</span><span class="p">)</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">printer</span> <span class="o">=</span> <span class="n">ezpl</span><span class="o">.</span><span class="n">get_printer</span><span class="p">()</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">printer</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">"Starting the service"</span><span class="p">)</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">printer</span><span class="o">.</span><span class="n">detect</span><span class="p">(</span><span class="s2">"2 workers available"</span><span class="p">)</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">printer</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Cache is empty"</span><span class="p">)</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">printer</span><span class="o">.</span><span class="n">success</span><span class="p">(</span><span class="s2">"Service ready"</span><span class="p">)</span>
+</span></code></pre></div>
+<p><figure class="ez-window ez-terminal" data-source="from ezplog import Ezpl&#10;&#10;ezpl = Ezpl(log_file=&quot;ezpl.log&quot;)&#10;printer = ezpl.get_printer()&#10;&#10;printer.system(&quot;Starting the service&quot;)&#10;printer.detect(&quot;2 workers available&quot;)&#10;printer.warning(&quot;Cache is empty&quot;)&#10;printer.success(&quot;Service ready&quot;)&#10;">
+<figcaption>Console</figcaption>
+<pre tabindex="0"><span style="color:#68dbeb;font-weight: bold">SYSTEM  </span><span style="color:#b6b3c6;"> │ </span>Starting the service
+<span style="color:#68dbeb;font-weight: bold">DETECT  </span><span style="color:#b6b3c6;"> │ </span>2 workers available
+<span style="color:#ffd166;font-weight: bold">WARN    </span><span style="color:#b6b3c6;"> │ </span>Cache is empty
+<span style="color:#62e2a0;font-weight: bold">SUCCESS </span><span style="color:#b6b3c6;"> │ </span>Service ready
+</pre>
+</figure></p>
+<p>The printer writes to the console only. Use ezpl.get_logger() to write to the log file.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="ez-generator__result" hidden="hidden">
+<div class="ez-window">
+<div class="language-python highlight"><span class="filename">app.py</span><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ezplog</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ezpl</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">ezpl</span> <span class="o">=</span> <span class="n">Ezpl</span><span class="p">(</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="n">log_file</span><span class="o">=</span><span class="s2">"ezpl.log"</span><span class="p">,</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">)</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">ezpl</span><span class="o">.</span><span class="n">get_printer</span><span class="p">()</span><span class="o">.</span><span class="n">success</span><span class="p">(</span><span class="s2">"Ready"</span><span class="p">)</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">ezpl</span><span class="o">.</span><span class="n">get_logger</span><span class="p">()</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Application started"</span><span class="p">)</span>
+</span></code></pre></div>
+</div>
+<div class="ez-window ez-window--paper">
+<div class="language-json highlight"><span class="filename">~/.ezpl/config.json</span><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">{</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">"log-dir"</span><span class="p">:</span><span class="w"> </span><span class="s2">"."</span><span class="p">,</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nt">"log-file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ezpl.log"</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+<figure class="ez-window ez-terminal" data-source="from ezplog import Ezpl
+
+ezpl = Ezpl(log_file=&quot;ezpl.log&quot;)
+printer = ezpl.get_printer()
+
+printer.system(&quot;Starting the service&quot;)
+printer.detect(&quot;2 workers available&quot;)
+printer.warning(&quot;Cache is empty&quot;)
+printer.success(&quot;Service ready&quot;)
+" hidden="hidden">
+<figcaption>Console</figcaption>
+<pre tabindex="0"><span style="color:#68dbeb;font-weight: bold">SYSTEM  </span><span style="color:#b6b3c6;"> │ </span>Starting the service
+<span style="color:#68dbeb;font-weight: bold">DETECT  </span><span style="color:#b6b3c6;"> │ </span>2 workers available
+<span style="color:#ffd166;font-weight: bold">WARN    </span><span style="color:#b6b3c6;"> │ </span>Cache is empty
+<span style="color:#62e2a0;font-weight: bold">SUCCESS </span><span style="color:#b6b3c6;"> │ </span>Service ready
+</pre>
+</figure>
+<figure class="ez-window ez-terminal" data-source="from ezplog import Ezpl
+
+ezpl = Ezpl(log_file=&quot;ezpl.log&quot;)
+printer = ezpl.get_printer()
+
+printer.wizard.table(
+    [
+        {&quot;Worker&quot;: &quot;alpha&quot;, &quot;Jobs&quot;: 12},
+        {&quot;Worker&quot;: &quot;beta&quot;, &quot;Jobs&quot;: 9},
+    ],
+    title=&quot;Workers&quot;,
+)
+" hidden="hidden">
+<figcaption>Console</figcaption>
+<pre tabindex="0"><span style="font-weight: bold">Workers          </span>
+<span style="color:#b6b3c6;">╭────────┬──────╮</span>
+<span style="color:#b6b3c6;">│</span><span style="font-weight: bold"> Worker </span><span style="color:#b6b3c6;">│</span><span style="font-weight: bold"> Jobs </span><span style="color:#b6b3c6;">│</span>
+<span style="color:#b6b3c6;">├────────┼──────┤</span>
+<span style="color:#b6b3c6;">│</span><span style="color:#68dbeb;"> alpha  </span><span style="color:#b6b3c6;">│</span><span style="color:#68dbeb;"> 12   </span><span style="color:#b6b3c6;">│</span>
+<span style="color:#b6b3c6;">│</span><span style="color:#68dbeb;"> beta   </span><span style="color:#b6b3c6;">│</span><span style="color:#68dbeb;"> 9    </span><span style="color:#b6b3c6;">│</span>
+<span style="color:#b6b3c6;">╰────────┴──────╯</span>
+</pre>
+</figure>
+<figure class="ez-window ez-terminal" data-source="from ezplog import Ezpl
+
+ezpl = Ezpl(log_file=&quot;ezpl.log&quot;)
+printer = ezpl.get_printer()
+
+printer.wizard.table(
+    [
+        {&quot;Worker&quot;: &quot;alpha&quot;, &quot;Jobs&quot;: 12},
+        {&quot;Worker&quot;: &quot;beta&quot;, &quot;Jobs&quot;: 9},
+    ],
+    title=&quot;Workers&quot;,
+    show_header=False,
+)
+" hidden="hidden">
+<figcaption>Console</figcaption>
+<pre tabindex="0"><span style="font-weight: bold">Workers       </span>
+<span style="color:#b6b3c6;">╭───────┬────╮</span>
+<span style="color:#b6b3c6;">│</span><span style="color:#68dbeb;"> alpha </span><span style="color:#b6b3c6;">│</span><span style="color:#68dbeb;"> 12 </span><span style="color:#b6b3c6;">│</span>
+<span style="color:#b6b3c6;">│</span><span style="color:#68dbeb;"> beta  </span><span style="color:#b6b3c6;">│</span><span style="color:#68dbeb;"> 9  </span><span style="color:#b6b3c6;">│</span>
+<span style="color:#b6b3c6;">╰───────┴────╯</span>
+</pre>
+</figure>
+<figure class="ez-window ez-terminal" data-source="from ezplog import Ezpl
+
+ezpl = Ezpl(log_file=&quot;ezpl.log&quot;)
+printer = ezpl.get_printer()
+
+printer.wizard.info_panel(&quot;Backup&quot;, &quot;3 files checked&quot;)
+" hidden="hidden">
+<figcaption>Console</figcaption>
+<pre tabindex="0"><span style="color:#53a9bb;">╭─ Info · Backup ──────────────────────────────────╮</span>
+<span style="color:#53a9bb;">│</span> 3 files checked                                  <span style="color:#53a9bb;">│</span>
+<span style="color:#53a9bb;">╰──────────────────────────────────────────────────╯</span>
+</pre>
+</figure>
+<figure class="ez-window ez-terminal" data-source="from ezplog import Ezpl
+
+ezpl = Ezpl(log_file=&quot;ezpl.log&quot;)
+printer = ezpl.get_printer()
+
+printer.wizard.success_panel(&quot;Backup&quot;, &quot;3 files checked&quot;)
+" hidden="hidden">
+<figcaption>Console</figcaption>
+<pre tabindex="0"><span style="color:#4fae82;">╭─ Success · Backup ───────────────────────────────╮</span>
+<span style="color:#4fae82;">│</span> 3 files checked                                  <span style="color:#4fae82;">│</span>
+<span style="color:#4fae82;">╰──────────────────────────────────────────────────╯</span>
+</pre>
+</figure>
+<figure class="ez-window ez-terminal" data-source="from ezplog import Ezpl
+
+ezpl = Ezpl(log_file=&quot;ezpl.log&quot;)
+printer = ezpl.get_printer()
+
+printer.wizard.warning_panel(&quot;Backup&quot;, &quot;3 files checked&quot;)
+" hidden="hidden">
+<figcaption>Console</figcaption>
+<pre tabindex="0"><span style="color:#c5a157;">╭─ Warning · Backup ───────────────────────────────╮</span>
+<span style="color:#c5a157;">│</span> 3 files checked                                  <span style="color:#c5a157;">│</span>
+<span style="color:#c5a157;">╰──────────────────────────────────────────────────╯</span>
+</pre>
+</figure>
+<figure class="ez-window ez-terminal" data-source="from ezplog import Ezpl
+
+ezpl = Ezpl(log_file=&quot;ezpl.log&quot;)
+printer = ezpl.get_printer()
+
+printer.wizard.error_panel(&quot;Backup&quot;, &quot;3 files checked&quot;)
+" hidden="hidden">
+<figcaption>Console</figcaption>
+<pre tabindex="0"><span style="color:#c56876;">╭─ Error · Backup ─────────────────────────────────╮</span>
+<span style="color:#c56876;">│</span> 3 files checked                                  <span style="color:#c56876;">│</span>
+<span style="color:#c56876;">╰──────────────────────────────────────────────────╯</span>
+</pre>
+</figure>
+<figure class="ez-window ez-terminal" data-source="from ezplog import Ezpl
+
+ezpl = Ezpl(log_file=&quot;ezpl.log&quot;)
+printer = ezpl.get_printer()
+
+printer.print_json({&quot;worker&quot;: &quot;alpha&quot;, &quot;jobs&quot;: 12, &quot;idle&quot;: False})
+" hidden="hidden">
+<figcaption>Console</figcaption>
+<pre tabindex="0"><span style="font-weight: bold">{</span>
+  <span style="color:#8caaff;font-weight: bold">&quot;worker&quot;</span>: <span style="color:#62e2a0;">&quot;alpha&quot;</span>,
+  <span style="color:#8caaff;font-weight: bold">&quot;jobs&quot;</span>: <span style="color:#68dbeb;font-weight: bold">12</span>,
+  <span style="color:#8caaff;font-weight: bold">&quot;idle&quot;</span>: <span style="color:#ff8590;font-style: italic">false</span>
+<span style="font-weight: bold">}</span>
+</pre>
+</figure>
+</div>
+</div>
+<h2 id="basic-application-setup">🚀 Basic application setup<a class="headerlink" href="#basic-application-setup" title="Anchor link to this section">&para;</a></h2>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ezplog</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ezpl</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">ezpl</span> <span class="o">=</span> <span class="n">Ezpl</span><span class="p">(</span><span class="n">log_file</span><span class="o">=</span><span class="s2">"app.log"</span><span class="p">,</span> <span class="n">hook_logger</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">hook_printer</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="n">printer</span> <span class="o">=</span> <span class="n">ezpl</span><span class="o">.</span><span class="n">get_printer</span><span class="p">()</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="n">logger</span> <span class="o">=</span> <span class="n">ezpl</span><span class="o">.</span><span class="n">get_logger</span><span class="p">()</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="n">printer</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Service started"</span><span class="p">)</span>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Service started"</span><span class="p">)</span>
 </span></code></pre></div>
 <h2 id="selective-stdlib-logger-hooking">💡 Selective stdlib logger hooking<a class="headerlink" href="#selective-stdlib-logger-hooking" title="Anchor link to this section">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ezplog</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ezpl</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">ezpl</span> <span class="o">=</span> <span class="n">Ezpl</span><span class="p">(</span><span class="n">log_file</span><span class="o">=</span><span class="s2">"app.log"</span><span class="p">,</span> <span class="n">hook_logger</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">hook_printer</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">ezpl</span><span class="o">.</span><span class="n">set_compatibility_hooks</span><span class="p">(</span><span class="n">hook_logger</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">logger_names</span><span class="o">=</span><span class="p">[</span><span class="s2">"vendor.payments"</span><span class="p">])</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">vendor_logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">"vendor.payments"</span><span class="p">)</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">vendor_logger</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">)</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">vendor_logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Payment flow initialized"</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ezplog</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ezpl</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">ezpl</span> <span class="o">=</span> <span class="n">Ezpl</span><span class="p">(</span><span class="n">log_file</span><span class="o">=</span><span class="s2">"app.log"</span><span class="p">,</span> <span class="n">hook_logger</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">hook_printer</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">ezpl</span><span class="o">.</span><span class="n">set_compatibility_hooks</span><span class="p">(</span><span class="n">hook_logger</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">logger_names</span><span class="o">=</span><span class="p">[</span><span class="s2">"vendor.payments"</span><span class="p">])</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="n">vendor_logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">"vendor.payments"</span><span class="p">)</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="n">vendor_logger</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">)</span>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="n">vendor_logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Payment flow initialized"</span><span class="p">)</span>
 </span></code></pre></div>
 <h2 id="library-side-passive-mode">💡 Library-side passive mode<a class="headerlink" href="#library-side-passive-mode" title="Anchor link to this section">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ezplog</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_logger</span><span class="p">,</span> <span class="n">get_printer</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"my_library.module"</span><span class="p">)</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">printer</span> <span class="o">=</span> <span class="n">get_printer</span><span class="p">()</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Library operation started"</span><span class="p">)</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">printer</span><span class="o">.</span><span class="n">success</span><span class="p">(</span><span class="s2">"Library operation completed"</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ezplog</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_logger</span><span class="p">,</span> <span class="n">get_printer</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="s2">"my_library.module"</span><span class="p">)</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="n">printer</span> <span class="o">=</span> <span class="n">get_printer</span><span class="p">()</span>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Library operation started"</span><span class="p">)</span>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="n">printer</span><span class="o">.</span><span class="n">success</span><span class="p">(</span><span class="s2">"Library operation completed"</span><span class="p">)</span>
 </span></code></pre></div>
 <h2 id="runtime-update-with-persistence">💡 Runtime update with persistence<a class="headerlink" href="#runtime-update-with-persistence" title="Anchor link to this section">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ezplog</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ezpl</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">ezpl</span> <span class="o">=</span> <span class="n">Ezpl</span><span class="p">(</span><span class="n">log_file</span><span class="o">=</span><span class="s2">"app.log"</span><span class="p">,</span> <span class="n">hook_logger</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">ezpl</span><span class="o">.</span><span class="n">configure</span><span class="p">(</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">file_logger_level</span><span class="o">=</span><span class="s2">"DEBUG"</span><span class="p">,</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">log_rotation</span><span class="o">=</span><span class="s2">"10 MB"</span><span class="p">,</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">log_retention</span><span class="o">=</span><span class="s2">"7 days"</span><span class="p">,</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">persist</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="p">)</span>
-</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="n">ezpl</span><span class="o">.</span><span class="n">get_logger</span><span class="p">()</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Runtime configuration persisted"</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ezplog</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ezpl</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">ezpl</span> <span class="o">=</span> <span class="n">Ezpl</span><span class="p">(</span><span class="n">log_file</span><span class="o">=</span><span class="s2">"app.log"</span><span class="p">,</span> <span class="n">hook_logger</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="n">ezpl</span><span class="o">.</span><span class="n">configure</span><span class="p">(</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>    <span class="n">file_logger_level</span><span class="o">=</span><span class="s2">"DEBUG"</span><span class="p">,</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>    <span class="n">log_rotation</span><span class="o">=</span><span class="s2">"10 MB"</span><span class="p">,</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>    <span class="n">log_retention</span><span class="o">=</span><span class="s2">"7 days"</span><span class="p">,</span>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>    <span class="n">persist</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="p">)</span>
+</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>
+</span><span id="__span-10-11"><a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="n">ezpl</span><span class="o">.</span><span class="n">get_logger</span><span class="p">()</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Runtime configuration persisted"</span><span class="p">)</span>
 </span></code></pre></div>
 
 
@@ -1707,7 +1965,7 @@
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["announce.dismiss","navigation.instant","navigation.instant.prefetch","navigation.instant.progress","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.footer","navigation.indexes","search.suggest","search.highlight","search.share","content.code.copy","content.code.select","content.code.annotate","content.footnote.tooltips","content.tabs.link","content.tooltips","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["announce.dismiss","navigation.instant","navigation.instant.prefetch","navigation.instant.progress","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.footer","navigation.indexes","navigation.tracking","search.suggest","search.highlight","search.share","content.action.edit","content.code.copy","content.code.select","content.code.annotate","content.footnote.tooltips","content.tabs.link","content.tooltips","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
     
     
       <script src="../assets/javascripts/bundle.6e080b7b.min.js"></script>
@@ -1718,6 +1976,10 @@
         <script src="../javascripts/vendor/tablesort.number.min.js"></script>
       
         <script src="../javascripts/tablesort.js"></script>
+      
+        <script src="../javascripts/logging-demo.js"></script>
+      
+        <script src="../javascripts/snippet-generator.js"></script>
       
     
   </body>
