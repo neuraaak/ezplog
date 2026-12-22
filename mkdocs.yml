@@ -2,7 +2,7 @@
 # ZENSICAL CONFIGURATION (mkdocs.yml format, read natively by Zensical)
 # ///////////////////////////////////////////////////////////////
 
-site_name: ezplog
+site_name: Ezplog Documentation
 site_description: "Modern Python logging framework with Rich console output and loguru file logging"
 site_author: Neuraaak
 site_url: https://neuraaak.github.io/ezplog/
@@ -213,7 +213,8 @@ extra:
       name: PyPI Package
 
 extra_css:
-  - stylesheets/extra.css
+  - stylesheets/ez-base.css
+  - stylesheets/theme.css
 
 # Sortable tables, re-initialised on each page through document$ (instant
 # navigation). Only plain Markdown tables (no class) are made sortable.

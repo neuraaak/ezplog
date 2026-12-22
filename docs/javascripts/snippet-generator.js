@@ -112,7 +112,7 @@ function createChoices({ name, label, value, choices }) {
   const legend = document.createElement("legend");
   legend.textContent = label;
   const list = document.createElement("div");
-  list.className = "ezplog-choices";
+  list.className = "ez-choices";
   choices.forEach((choice, index) => {
     const option = document.createElement("label");
     const radio = document.createElement("input");
@@ -143,12 +143,12 @@ function createField(field) {
   const input = document.createElement("input");
   input.name = field.name;
   if (typeof field.value === "boolean") {
-    label.className = "ezplog-switch";
+    label.className = "ez-switch";
     input.type = "checkbox";
     input.setAttribute("role", "switch");
     input.checked = field.value;
   } else {
-    label.className = "ezplog-text";
+    label.className = "ez-text";
     input.type = "text";
     input.value = field.value;
     input.placeholder = field.value;
@@ -170,8 +170,8 @@ function mountSnippetGenerator(generator) {
   if (generator.querySelector("form")) return;
 
   const tasks = JSON.parse(generator.querySelector("script").textContent);
-  const results = generator.querySelector(".ezplog-generator__results");
-  const [python, config] = results.querySelectorAll("div.ezplog-window");
+  const results = generator.querySelector(".ez-generator__result");
+  const [python, config] = results.querySelectorAll("div.ez-window");
   const previews = [...results.querySelectorAll("[data-source]")];
 
   const form = document.createElement("form");
@@ -181,11 +181,11 @@ function mountSnippetGenerator(generator) {
     value: tasks[0].id,
     choices: tasks.map(({ id, label, detail }) => ({ value: id, label, detail })),
   });
-  picker.className = "ezplog-generator__tasks";
+  picker.className = "ez-generator__cases";
   const options = document.createElement("div");
-  options.className = "ezplog-generator__options";
+  options.className = "ez-generator__options";
   const notes = document.createElement("p");
-  notes.className = "ezplog-generator__notes";
+  notes.className = "ez-generator__notes";
   notes.setAttribute("role", "status");
   form.append(picker, options);
 
@@ -212,6 +212,7 @@ function mountSnippetGenerator(generator) {
       .join(" ");
     // Announced by screen readers, so only touched when it changes.
     if (notes.textContent !== text) notes.textContent = text;
+    notes.hidden = !text;
   }
 
   function selectTask(write) {
@@ -230,12 +231,12 @@ function mountSnippetGenerator(generator) {
   form.addEventListener("submit", (event) => event.preventDefault());
 
   selectTask(writeSnippet);
-  generator.querySelector(".ezplog-generator__static").hidden = true;
+  generator.querySelector(".ez-generator__static").hidden = true;
   generator.prepend(form);
-  form.after(notes);
+  results.append(notes);
   results.hidden = false;
 }
 
 document$.subscribe(() => {
-  document.querySelectorAll(".ezplog-generator").forEach(mountSnippetGenerator);
+  document.querySelectorAll(".ez-generator").forEach(mountSnippetGenerator);
 });

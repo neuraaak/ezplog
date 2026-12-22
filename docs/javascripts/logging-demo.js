@@ -4,7 +4,8 @@
 // yet are painted transparent with the CSS Custom Highlight API, so the DOM,
 // the copy button and assistive technologies always see the complete script.
 // Everything on screen is a function of the elapsed time, which is what lets
-// the reader scrub. Browsers without that API, and visitors who prefer reduced
+// the reader scrub, jump to a call or move by result with the arrow keys.
+// Browsers without that API, and visitors who prefer reduced
 // motion, get the static version.
 
 const DEMO_MS_PER_CHAR = 12;
@@ -16,7 +17,7 @@ const DEMO_MAX_FRAME = 100;
 // One step per statement with a result. Its code is everything typed since the
 // previous step; only the statement itself lights up.
 function demoSchedule(demo, lines) {
-  const chunks = [...demo.querySelectorAll(".ezplog-chunk")];
+  const chunks = [...demo.querySelectorAll(".ez-chunk")];
   const lasts = [...new Set(chunks.map((chunk) => Number(chunk.dataset.last)))];
   lasts.sort((a, b) => a - b);
 
@@ -30,6 +31,7 @@ function demoSchedule(demo, lines) {
     for (; line < last; line += 1) typed += lines[line].textContent.length;
     const at = time + (typed - from) * DEMO_MS_PER_CHAR;
     const step = {
+      label: lines[first - 1].textContent.match(/[\w.]+(?=\()/)[0],
       first, last, results, from, to: typed, start: time, at,
       end: at + DEMO_PAUSE_AFTER_RESULT,
       lines: lines.slice(first - 1, last),
@@ -39,21 +41,29 @@ function demoSchedule(demo, lines) {
   });
 }
 
-function createDemoControls(duration) {
+function createDemoControls(duration, steps) {
   const controls = document.createElement("div");
-  controls.className = "ezplog-demo__controls";
+  controls.className = "ez-demo__controls";
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "ezplog-demo__play";
+  button.className = "md-button";
   const slider = document.createElement("input");
   slider.type = "range";
   slider.max = duration;
   slider.setAttribute("aria-label", "Demo progress");
-  const position = document.createElement("span");
-  position.className = "ezplog-demo__position";
-  position.setAttribute("aria-hidden", "true");
-  controls.append(button, slider, position);
-  return { controls, button, slider, position };
+  const chapters = document.createElement("div");
+  chapters.className = "ez-demo__chapters";
+  const chapterButtons = steps.map(({ label, start, end }) => {
+    const chapter = document.createElement("button");
+    chapter.type = "button";
+    chapter.textContent = label;
+    // Space the chapters like the steps on the slider above them.
+    chapter.style.flexGrow = end - start;
+    return chapter;
+  });
+  chapters.append(...chapterButtons);
+  controls.append(button, slider, chapters);
+  return { controls, button, slider, chapterButtons };
 }
 
 function mountLoggingDemo(demo, pending, signal) {
@@ -72,7 +82,8 @@ function mountLoggingDemo(demo, pending, signal) {
   const untyped = new Range();
   untyped.selectNodeContents(code);
 
-  const { controls, button, slider, position } = createDemoControls(duration);
+  const { controls, button, slider, chapterButtons } =
+    createDemoControls(duration, steps);
   demo.append(controls);
 
   let elapsed = duration;
@@ -101,21 +112,22 @@ function mountLoggingDemo(demo, pending, signal) {
     renderCode(current);
     for (const step of steps) {
       const lit = step === (pointed ?? (elapsed >= step.at && current));
-      for (const line of step.lines) line.classList.toggle("ezplog-lit", lit);
+      for (const line of step.lines) line.classList.toggle("ez-lit", lit);
       for (const chunk of step.results) {
-        chunk.classList.toggle("ezplog-chunk--pending", elapsed < step.at);
-        chunk.classList.toggle("ezplog-lit", lit);
+        chunk.classList.toggle("ez-chunk--pending", elapsed < step.at);
+        chunk.classList.toggle("ez-lit", lit);
       }
     }
 
     const done = steps.filter((step) => elapsed >= step.at).length;
     slider.value = elapsed;
-    slider.style.setProperty("--progress", elapsed / duration);
     slider.setAttribute("aria-valuetext", `Result ${done} of ${steps.length}`);
-    position.textContent = `${done}/${steps.length}`;
+    const step = current ? steps.indexOf(current) : steps.length - 1;
+    chapterButtons.forEach((chapter, index) =>
+      chapter.toggleAttribute("aria-current", index === step),
+    );
     const label = elapsed >= duration ? "Replay" : "Play";
     button.textContent = frame ? "Pause" : label;
-    button.dataset.action = button.textContent.toLowerCase();
   }
 
   function pause() {
@@ -134,6 +146,7 @@ function mountLoggingDemo(demo, pending, signal) {
   }
 
   function play() {
+    cancelAnimationFrame(frame);
     if (elapsed >= duration) elapsed = 0;
     previous = null;
     pointed = null;
@@ -172,6 +185,12 @@ function mountLoggingDemo(demo, pending, signal) {
   button.addEventListener("click", () => (frame ? pause() : play()), { signal });
   slider.addEventListener("input", () => seek(Number(slider.value)), { signal });
   slider.addEventListener("keydown", seekByKey, { signal });
+  chapterButtons.forEach((chapter, index) =>
+    chapter.addEventListener("click", () => {
+      elapsed = steps[index].start;
+      play();
+    }, { signal }),
+  );
   demo.addEventListener("pointerover", point, { signal });
   demo.addEventListener("pointerleave", point, { signal });
 
@@ -200,12 +219,12 @@ let demoLifetime = new AbortController();
 function mountLoggingDemos() {
   demoLifetime.abort();
   demoLifetime = new AbortController();
-  const demos = document.querySelectorAll(".ezplog-demo");
+  const demos = document.querySelectorAll(".ez-demo");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   if (!demos.length || still.matches || !("highlights" in CSS)) return;
 
   const pending = new Highlight();
-  CSS.highlights.set("ezplog-untyped", pending);
+  CSS.highlights.set("ez-untyped", pending);
   const { signal } = demoLifetime;
   demos.forEach((demo) => mountLoggingDemo(demo, pending, signal));
   still.addEventListener("change", () => demoLifetime.abort(), { signal });

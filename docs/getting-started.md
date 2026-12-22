@@ -11,16 +11,16 @@ Build a working ezplog setup in less than 5 minutes.
 
 ### 1. Install ezplog
 
-=== "pip"
-
-    ```bash
-    pip install ezplog
-    ```
-
 === "uv"
 
     ```bash
     uv add ezplog
+    ```
+
+=== "pip"
+
+    ```bash
+    pip install ezplog
     ```
 
 ### 2. Initialize app mode once
