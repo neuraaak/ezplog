@@ -1,0 +1,24 @@
+{% extends "main.html" %}
+
+{#- Home page: full-width header above the content. The page title lives here,
+    so the content block must not add its own. -#}
+{% block hero %}
+  <section class="ezplog-hero" aria-labelledby="ezplog-title">
+    <div class="ezplog-hero__inner md-grid">
+      <div class="ezplog-hero__text">
+        <h1 id="ezplog-title">Ezplog</h1>
+        <p class="ezplog-hero__tagline">{{ page.meta.tagline }}</p>
+        <p class="ezplog-hero__lead">{{ page.meta.description }}</p>
+        <p class="ezplog-hero__actions">
+          <a class="ezplog-button ezplog-button--primary" href="{{ 'getting-started/' | url }}">Get started</a>
+          <a class="ezplog-button" href="{{ 'examples/' | url }}#build-your-own-snippet">Build your snippet</a>
+        </p>
+      </div>
+      {% include "partials/hero-stream.html" %}
+    </div>
+  </section>
+{% endblock %}
+
+{% block content %}
+  {{ page.content }}
+{% endblock %}

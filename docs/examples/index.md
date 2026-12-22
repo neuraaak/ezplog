@@ -2,6 +2,13 @@
 
 Runnable ezplog scenarios for common integration patterns.
 
+## 🧩 Build your own snippet
+
+Pick what you want to do and adjust the options, then copy the code. The
+defaults are the ones of ezplog.
+
+--8<-- "includes/snippet-generator.md"
+
 ## 🚀 Basic application setup
 
 ```python
