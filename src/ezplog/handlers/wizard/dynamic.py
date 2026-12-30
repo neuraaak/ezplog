@@ -24,6 +24,7 @@ from typing import Any, TypedDict
 
 # Third-party imports
 from rich.console import Console
+from rich.markup import escape
 from rich.progress import (
     BarColumn,
     DownloadColumn,
@@ -118,7 +119,11 @@ class _ConditionalDetailsColumn(TextColumn):
             Text object containing the details or empty text
         """
         if hasattr(task, "fields") and "details" in task.fields:
-            return Text(str(task.fields["details"]), style="dim")
+            details = task.fields["details"]
+            # Error details are already styled
+            if isinstance(details, Text):
+                return details
+            return Text(str(details), style="dim")
         return Text("")
 
 
@@ -566,7 +571,7 @@ class DynamicLayeredProgress:
             task = self._get_task(task_id)
             if task is not None:
                 error_description = f"[red]{task.description}[/]"
-                error_details = f"[red]Error: {error}[/]"
+                error_details = Text(f"Error: {error}", style="red")
 
                 self._progress.update(
                     task_id,
@@ -598,10 +603,14 @@ class DynamicLayeredProgress:
                             error_description = (
                                 f"[bold red on red]{clean_description}[/]"
                             )
-                            error_details = f"[red on red]Stopped: {error_message}[/]"
+                            error_details = Text(
+                                f"Stopped: {error_message}", style="red on red"
+                            )
                         else:  # Normal red
                             error_description = f"[bold red]{clean_description}[/]"
-                            error_details = f"[red]Stopped: {error_message}[/]"
+                            error_details = Text(
+                                f"Stopped: {error_message}", style="red"
+                            )
 
                         self._progress.update(
                             task_id,
@@ -618,7 +627,7 @@ class DynamicLayeredProgress:
                 if task is not None:
                     clean_description = self._clean_description(str(task.description))
                     error_description = f"[bold red]{clean_description}[/]"
-                    error_details = f"[red]Stopped: {error_message}[/]"
+                    error_details = Text(f"Stopped: {error_message}", style="red")
 
                     self._progress.update(
                         task_id,
@@ -777,7 +786,7 @@ class DynamicProgressMixin:
                 emergency_msg = progress_bar.get_emergency_message()
                 if emergency_msg:
                     self._console.print(
-                        f"\n[bold red]EMERGENCY STOP: {emergency_msg}[/bold red]"
+                        f"\n[bold red]EMERGENCY STOP: {escape(emergency_msg)}[/bold red]"
                     )
 
 
