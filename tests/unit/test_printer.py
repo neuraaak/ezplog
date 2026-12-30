@@ -727,7 +727,7 @@ def test_rich_displays_keep_glyphs_on_utf8_stream() -> None:
     printer.console.file.flush()
     output = buffer.getvalue().decode("utf-8")
     assert "ready ✓ 🎉" in output
-    assert "❱" in output
+    assert "échec ✓" in output
 
 
 def test_short_messages_use_direct_rendering_without_trailing_spaces(
