@@ -84,13 +84,12 @@ jobs:
       # here — if one ever has to be, document impact and exit condition.
       - run: uv run --frozen --no-build poe security
 
-  # Full OS x Python matrix: every supported Python on every OS. Path
-  # handling, file locking and console encoding differ on Windows and macOS,
-  # no marker isolates the platform-sensitive tests, and a regression can be
-  # specific to one (OS, Python) pair. Ubuntu job names are unchanged so
-  # existing required checks keep matching.
+  # Every supported Python on Ubuntu and Windows. Path handling, file locking
+  # and console encoding differ per OS, no marker isolates the
+  # platform-sensitive tests, and a regression can be specific to one
+  # (OS, Python) pair. macOS runs in 06, outside the gate.
   test:
-    name: Tests (Python ${{ matrix.python }}${{ matrix.os != 'ubuntu-24.04' && format(', {0}', matrix.os) || '' }})
+    name: Tests (Python ${{ matrix.python }}, ${{ matrix.os }})
     needs: [quality, type-check]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
@@ -99,7 +98,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025, macos-15]
+        os: [ubuntu-24.04, windows-2025]
         python: ["3.13", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -119,3 +118,30 @@ jobs:
             coverage.xml
             htmlcov/
           retention-days: 7
+
+  # Single required check for the branch rules: it gathers every blocking job,
+  # so the matrix can change without touching the GitHub settings. Security and
+  # macOS (06) stay out of it. `always()` is needed: a skipped required check
+  # would count as passed.
+  result:
+    name: CI result
+    if: always()
+    needs: [quality, type-check, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require all blocking checks to succeed
+        env:
+          CHECK_RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+
+          results = json.loads(os.environ["CHECK_RESULTS"])
+          failed = [name for name, check in results.items() if check["result"] != "success"]
+          if failed:
+              raise SystemExit("Blocking checks did not succeed: " + ", ".join(failed))
+          print("All blocking checks passed")
+          PY
