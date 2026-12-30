@@ -1751,9 +1751,12 @@ beside a dim separator and multiline messages wrap beneath their text:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>INFO     │ Application started
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>SUCCESS  │ Ready
 </span></code></pre></div>
-<p>The separator falls back to <code>|</code> for legacy terminal encodings. Message text uses
-the terminal's default foreground color; <code>NO_COLOR</code> is respected. Panels and
-tables use quieter borders, and explicit Rich style overrides remain available.</p>
+<p>The separator falls back to <code>|</code> for legacy terminal encodings. If the output
+stream cannot encode a character, the printer and its wizard (panels, tables,
+JSON, progress bars, tracebacks) use a replacement character without changing
+the stream's encoding or error handler. Message text uses the terminal's default foreground color.
+<code>NO_COLOR</code> is respected. Panels and tables use quieter borders, and explicit
+Rich style overrides remain available.</p>
 <h2 id="rich-console-access">Rich console access<a class="headerlink" href="#rich-console-access" title="Anchor link to this section">&para;</a></h2>
 <p><code>printer.console</code> is a read-only property returning the same <code>rich.console.Console</code>
 used by the printer and its wizard. Use it for Rich renderables or integrations
