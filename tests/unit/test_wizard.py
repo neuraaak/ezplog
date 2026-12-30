@@ -480,6 +480,32 @@ class TestDynamicProgress:
             progress.emergency_stop("Critical error")
         # Verify no exception raised
 
+    @pytest.mark.parametrize(
+        ("method", "label"),
+        [("handle_error", "Error"), ("emergency_stop", "Stopped")],
+    )
+    def test_should_display_error_message_verbatim_when_it_contains_brackets(
+        self, method: str, label: str
+    ) -> None:
+        """Error details are styled, without markup tags or lost brackets."""
+        message = "unknown ['binary_diff'] in [tool] [/x]"
+        console = Console(file=StringIO(), width=200, color_system=None)
+        stages = [{"name": "step1", "type": "progress", "total": 100}]
+
+        with RichWizard(console).dynamic_layered_progress(stages) as progress:
+            if method == "handle_error":
+                progress.handle_error("step1", message)
+            else:
+                progress.emergency_stop(message)
+            details = progress._get_task(progress._task_ids["step1"]).fields["details"]
+
+        output = console.file.getvalue()
+        assert f"{label}: {message}" in output
+        assert "[red" not in output
+        assert details.style == "red"
+        if method == "emergency_stop":
+            assert f"EMERGENCY STOP: {message}" in output
+
     def test_should_not_crash_when_dynamic_layered_progress_is_used_with_time_display_disabled(
         self, wizard
     ) -> None:
