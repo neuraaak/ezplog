@@ -23,6 +23,7 @@ from __future__ import annotations
 # ///////////////////////////////////////////////////////////////
 # Third-party imports
 import re
+from collections.abc import Callable
 from io import StringIO
 
 import pytest
@@ -666,6 +667,67 @@ def test_rendering_multiline_message_and_indent_on_ascii_stream() -> None:
     lines = buffer.getvalue().decode("ascii").splitlines()
     assert lines[0].rstrip() == "SUCCESS  | ? ready ?"
     assert lines[1].strip() == "second line"
+
+
+def _log_exception(printer: EzPrinter) -> None:
+    try:
+        raise RuntimeError("échec ✓")
+    except RuntimeError:
+        printer.exception("boom")
+
+
+def _run_progress(printer: EzPrinter) -> None:
+    with printer.wizard.progress("Build ✓") as (progress, task):
+        progress.update(task, advance=1)
+
+
+def _run_spinner(printer: EzPrinter) -> None:
+    with printer.wizard.spinner("Build ✓"):
+        pass
+
+
+@pytest.mark.parametrize("encoding", ["cp1252", "cp932", "ascii"])
+@pytest.mark.parametrize(
+    "display",
+    [
+        _log_exception,
+        _run_progress,
+        _run_spinner,
+        lambda printer: printer.print_panel("ready ✓", title="⠦"),
+        lambda printer: printer.print_table([{"état": "✓"}], title="⠦"),
+        lambda printer: printer.print_json({"état": "✓"}, title="⠦"),
+        lambda printer: printer.console.print("ready ✓"),
+    ],
+    ids=["exception", "progress", "spinner", "panel", "table", "json", "console"],
+)
+def test_rich_displays_never_raise_on_legacy_encoding(
+    display: Callable[[EzPrinter], None], encoding: str
+) -> None:
+    import io
+
+    buffer = io.BytesIO()
+    printer = EzPrinter()
+    printer.console.file = io.TextIOWrapper(buffer, encoding=encoding)
+    display(printer)
+    printer.info("next")
+    printer.console.file.flush()
+    output = buffer.getvalue().decode(encoding)
+    assert "?" in output
+    assert output.splitlines()[-1] == "INFO     | next"
+
+
+def test_rich_displays_keep_glyphs_on_utf8_stream() -> None:
+    import io
+
+    buffer = io.BytesIO()
+    printer = EzPrinter()
+    printer.console.file = io.TextIOWrapper(buffer, encoding="utf-8")
+    printer.print_panel("ready ✓ 🎉")
+    _log_exception(printer)
+    printer.console.file.flush()
+    output = buffer.getvalue().decode("utf-8")
+    assert "ready ✓ 🎉" in output
+    assert "échec ✓" in output
 
 
 def test_short_messages_use_direct_rendering_without_trailing_spaces(

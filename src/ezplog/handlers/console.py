@@ -33,6 +33,7 @@ from ..core.interfaces import IndentationManager, LoggingHandler
 from ..types.enums import LogLevel, Pattern, get_pattern_color
 from ..types.enums.patterns import _PATTERN_PREFIX
 from ..utils import safe_str_convert, sanitize_for_console
+from ..utils._console import EncodingSafeConsole
 from .wizard import RichWizard
 
 # ///////////////////////////////////////////////////////////////
@@ -89,7 +90,7 @@ class EzPrinter(LoggingHandler, IndentationManager):
         self._base_indent_symbol = base_indent_symbol
 
         # Initialize Rich Console
-        self._console = Console()
+        self._console: Console = EncodingSafeConsole()
         self._level_numeric = LogLevel.get_no(self._level)
 
         # Initialize Rich Wizard for advanced display features
@@ -201,22 +202,6 @@ class EzPrinter(LoggingHandler, IndentationManager):
     # ///////////////////////////////////////////////////////////////
     # PRIVATE HELPER METHODS
     # ///////////////////////////////////////////////////////////////
-
-    def _console_text(self, text: str) -> str:
-        if text.isascii():
-            return text
-
-        errors = getattr(self._console.file, "errors", None) or "strict"
-        if errors not in ("strict", "surrogateescape", "surrogatepass"):
-            return text  # Leave custom error handlers to the stream.
-
-        # A failed write leaves the unencodable line in Rich's output buffer.
-        encoding = self._console.encoding
-        try:
-            text.encode(encoding, errors)
-        except UnicodeEncodeError:
-            return text.encode(encoding, "replace").decode(encoding)
-        return text
 
     @staticmethod
     def _apply_format(
@@ -370,7 +355,7 @@ class EzPrinter(LoggingHandler, IndentationManager):
 
             # Convert message to string safely and sanitize for console
             message = safe_str_convert(message)
-            message = self._console_text(sanitize_for_console(message))
+            message = sanitize_for_console(message)
 
             prefix = Text(
                 _PATTERN_PREFIX.format(
@@ -386,7 +371,7 @@ class EzPrinter(LoggingHandler, IndentationManager):
             indent_str = self.get_indent()
             if indent_str and indent_str != "~":
                 # Add indentation just before the message
-                indent.append(self._console_text(indent_str), style="dim")
+                indent.append(indent_str, style="dim")
                 indent.append(" ", style="dim")
 
             # Add the message
