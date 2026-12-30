@@ -15,8 +15,11 @@ from __future__ import annotations
 # Third-party imports
 from rich.console import Console
 
+# Local imports
+from ..utils._console import EncodingSafeConsole
+
 # ///////////////////////////////////////////////////////////////
 # SHARED INSTANCE
 # ///////////////////////////////////////////////////////////////
 
-console: Console = Console()
+console: Console = EncodingSafeConsole()

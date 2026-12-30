@@ -13,9 +13,9 @@ SUCCESS  │ Ready
 ```
 
 The separator falls back to `|` for legacy terminal encodings. If the output
-stream cannot encode a character in a log message or its indentation, the
-printer uses a replacement character without changing the stream's encoding
-or error handler. Message text uses the terminal's default foreground color.
+stream cannot encode a character, the printer and its wizard (panels, tables,
+JSON, progress bars, tracebacks) use a replacement character without changing
+the stream's encoding or error handler. Message text uses the terminal's default foreground color.
 `NO_COLOR` is respected. Panels and tables use quieter borders, and explicit
 Rich style overrides remain available.
 

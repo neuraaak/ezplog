@@ -455,3 +455,26 @@ def test_entry_point_preserves_interrupt_exit_code(
     with pytest.raises(SystemExit) as caught:
         module.main()
     assert caught.value.code == 1
+
+
+def test_logs_with_unencodable_text_are_shown_on_cp1252(tmp_path: Path) -> None:
+    log = tmp_path / "app.log"
+    log.write_text(
+        "2024-01-01 10:00:00 | INFO       | test:main:1 - café ✓\n", encoding="utf-8"
+    )
+    env = dict(
+        os.environ,
+        HOME=str(tmp_path),
+        USERPROFILE=str(tmp_path),
+        APPDATA=str(tmp_path),
+        PYTHONIOENCODING="cp1252",
+    )
+    command = ["logs", "view", "-f", str(log)]
+    result = subprocess.run(
+        [sys.executable, "-c", "from ezplog.cli.main import main; main()", *command],
+        capture_output=True,
+        env=env,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "café ?" in result.stdout.decode("cp1252")

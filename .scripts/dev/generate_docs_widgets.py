@@ -121,7 +121,7 @@ def _isolated_run() -> Iterator[Path]:
         patch.object(DefaultConfiguration, "CONFIG_FILE", Path(folder, "config.json")),
         patch.object(loguru._logger, "aware_now", fixed_clock),
         patch(
-            "ezplog.handlers.console.Console",
+            "ezplog.handlers.console.EncodingSafeConsole",
             partial(
                 Console,
                 file=io.StringIO(),
