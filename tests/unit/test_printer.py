@@ -627,6 +627,47 @@ def test_rendering_uses_ascii_prefix_for_legacy_encoding() -> None:
     assert "INFO     | legacy output" in buffer.getvalue().decode("cp1252")
 
 
+@pytest.mark.parametrize(
+    ("errors", "expected"),
+    [
+        ("strict", "café ??? ? ?"),
+        ("surrogateescape", "café ??? ? ?"),
+        ("backslashreplace", r"café \u2501\u2501\u257a \u2826 \u2713"),
+    ],
+)
+def test_rendering_unsupported_glyphs_on_redirected_output(
+    errors: str, expected: str
+) -> None:
+    import io
+
+    buffer = io.BytesIO()
+    stream = io.TextIOWrapper(buffer, encoding="cp1252", errors=errors)
+    printer = EzPrinter()
+    printer.console.file = stream
+    printer.info("café ━━╺ ⠦ ✓")
+    printer.info("next")
+    stream.flush()
+    assert (stream.encoding, stream.errors) == ("cp1252", errors)
+    assert buffer.getvalue().decode("cp1252").splitlines() == [
+        f"INFO     | {expected}",
+        "INFO     | next",
+    ]
+
+
+def test_rendering_multiline_message_and_indent_on_ascii_stream() -> None:
+    import io
+
+    buffer = io.BytesIO()
+    stream = io.TextIOWrapper(buffer, encoding="ascii")
+    printer = EzPrinter(base_indent_symbol="→")
+    printer.console.file = stream
+    printer.success("ready ✓\nsecond line")
+    stream.flush()
+    lines = buffer.getvalue().decode("ascii").splitlines()
+    assert lines[0].rstrip() == "SUCCESS  | ? ready ?"
+    assert lines[1].strip() == "second line"
+
+
 def test_short_messages_use_direct_rendering_without_trailing_spaces(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

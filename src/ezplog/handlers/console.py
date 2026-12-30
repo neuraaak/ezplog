@@ -202,6 +202,22 @@ class EzPrinter(LoggingHandler, IndentationManager):
     # PRIVATE HELPER METHODS
     # ///////////////////////////////////////////////////////////////
 
+    def _console_text(self, text: str) -> str:
+        if text.isascii():
+            return text
+
+        errors = getattr(self._console.file, "errors", None) or "strict"
+        if errors not in ("strict", "surrogateescape", "surrogatepass"):
+            return text  # Leave custom error handlers to the stream.
+
+        # A failed write leaves the unencodable line in Rich's output buffer.
+        encoding = self._console.encoding
+        try:
+            text.encode(encoding, errors)
+        except UnicodeEncodeError:
+            return text.encode(encoding, "replace").decode(encoding)
+        return text
+
     @staticmethod
     def _apply_format(
         message: str, args: tuple[Any, ...], kwargs: dict[str, Any]
@@ -354,7 +370,7 @@ class EzPrinter(LoggingHandler, IndentationManager):
 
             # Convert message to string safely and sanitize for console
             message = safe_str_convert(message)
-            message = sanitize_for_console(message)
+            message = self._console_text(sanitize_for_console(message))
 
             prefix = Text(
                 _PATTERN_PREFIX.format(
@@ -370,7 +386,7 @@ class EzPrinter(LoggingHandler, IndentationManager):
             indent_str = self.get_indent()
             if indent_str and indent_str != "~":
                 # Add indentation just before the message
-                indent.append(indent_str, style="dim")
+                indent.append(self._console_text(indent_str), style="dim")
                 indent.append(" ", style="dim")
 
             # Add the message

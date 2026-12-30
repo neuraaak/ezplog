@@ -12,9 +12,12 @@ INFO     │ Application started
 SUCCESS  │ Ready
 ```
 
-The separator falls back to `|` for legacy terminal encodings. Message text uses
-the terminal's default foreground color; `NO_COLOR` is respected. Panels and
-tables use quieter borders, and explicit Rich style overrides remain available.
+The separator falls back to `|` for legacy terminal encodings. If the output
+stream cannot encode a character in a log message or its indentation, the
+printer uses a replacement character without changing the stream's encoding
+or error handler. Message text uses the terminal's default foreground color.
+`NO_COLOR` is respected. Panels and tables use quieter borders, and explicit
+Rich style overrides remain available.
 
 ## Rich console access
 
