@@ -1,0 +1,190 @@
+/* Ezplog theme: what differs from the other ez* sites (see ez-base.css). */
+
+:root {
+  --ez-primary: #b8430f;
+  --ez-secondary: #7b3f98;
+  --ez-button: linear-gradient(100deg, #b8430f, #7b3f98);
+  --ez-terminal-accent: #ff9d68;
+  --ez-orange: #ff8a4c;
+  --ez-level: #b8430f;
+  --ez-sheet: #fff8f2;
+  --ez-lit: color-mix(in srgb, var(--ez-orange) 22%, transparent);
+}
+
+[data-md-color-scheme="slate"] {
+  --ez-primary: #ff9d68;
+  --ez-secondary: #c79bf2;
+  --ez-level: #ff9d68;
+  --ez-sheet: #231c1d;
+}
+
+/* ---- Hero background ---- */
+
+/* A log file scrolling by, around the title: the last mask keeps it away from
+   the text. */
+.ez-hero::before {
+  --lines:
+    "2026-01-15 02:00:00 | INFO     | nightly_import:main:10 - Import started            2026-01-15 02:00:01 | DEBUG    | app.pool:open:42 - Pool size set to 4     \A"
+    "2026-01-15 02:00:01 | WARNING  | vendor.http:get:88 - Slow response: 2.4 s         2026-01-15 02:00:02 | SUCCESS  | nightly_import:main:28 - 2152 rows imported\A"
+    "2026-01-15 02:00:03 | TRACE    | app.server:health:17 - GET /health in 2 ms        2026-01-15 02:00:03 | INFO     | app.server:start:31 - Service started      \A"
+    "2026-01-15 02:00:04 | ERROR    | vendor.http:get:91 - Connection refused           2026-01-15 02:00:05 | INFO     | app.worker:add:12 - Worker plugin added    \A"
+    "2026-01-15 02:00:00 | INFO     | nightly_import:main:10 - Import started            2026-01-15 02:00:01 | DEBUG    | app.pool:open:42 - Pool size set to 4     \A"
+    "2026-01-15 02:00:01 | WARNING  | vendor.http:get:88 - Slow response: 2.4 s         2026-01-15 02:00:02 | SUCCESS  | nightly_import:main:28 - 2152 rows imported\A"
+    "2026-01-15 02:00:03 | TRACE    | app.server:health:17 - GET /health in 2 ms        2026-01-15 02:00:03 | INFO     | app.server:start:31 - Service started      \A"
+    "2026-01-15 02:00:04 | ERROR    | vendor.http:get:91 - Connection refused           2026-01-15 02:00:05 | INFO     | app.worker:add:12 - Worker plugin added    ";
+  color: var(--ez-primary);
+  content: var(--lines);
+  content: var(--lines) / "";
+  font: 0.85rem/2.6 var(--md-code-font-family, monospace);
+  inset: 0.6rem auto auto 50%;
+  mask-image: linear-gradient(100deg, #0005 40%, #000 50%, #0005 60%),
+    radial-gradient(farthest-side, #000 65%, transparent),
+    radial-gradient(22rem 11rem at 50% 66%, #0000 55%, #000);
+  mask-composite: intersect;
+  mask-size: 300% 100%, 100% 100%, 100% 100%;
+  mask-position: 50% 0, 0 0, 0 0;
+  opacity: 0.7;
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: pre;
+  z-index: -1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ez-hero::before {
+    animation: ez-read 9s linear infinite;
+  }
+}
+
+@keyframes ez-read {
+  from { mask-position: 100% 0, 0 0, 0 0; }
+  to { mask-position: 0 0, 0 0, 0 0; }
+}
+
+/* ---- Demo ---- */
+
+/* Also the background in generate_docs_widgets.py, where Rich blends the dim
+   styles with it. */
+.md-typeset .ez-window.ez-terminal {
+  background-color: #17142b;
+}
+
+/* Box-drawing characters must touch from one line to the next. */
+.md-typeset figure.ez-terminal pre {
+  font-size: 0.62rem;
+  line-height: 1.35;
+}
+
+@container (min-width: 45rem) {
+  .ez-demo__stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  /* Log lines are long: the sheet comes out below, on the whole width. */
+  .md-typeset .ez-demo .ez-window--paper {
+    grid-column: 1 / -1;
+  }
+}
+
+.ez-demo__controls {
+  margin-top: 0.8rem;
+}
+
+.md-typeset figure.ez-window:not(.ez-terminal) pre {
+  color: var(--md-code-fg-color);
+  direction: ltr;
+  font-size: 0.62rem;
+  line-height: 1.6;
+  overflow-x: auto;
+  padding: 0.6rem 0;
+}
+
+.md-typeset .ez-window--paper {
+  background-color: var(--ez-sheet);
+  border-top: 0.15rem solid var(--ez-orange);
+}
+
+.ez-log__meta {
+  color: var(--md-default-fg-color--light);
+}
+
+.ez-log__meta + b {
+  color: var(--ez-level);
+}
+
+@container (max-width: 45rem) {
+  .md-typeset .ez-demo:has(.ez-demo__controls) pre > code {
+    max-height: 14rem;
+    overflow-y: auto;
+  }
+}
+
+::highlight(ez-demo-pending) {
+  color: transparent;
+}
+
+.ez-demo code > span {
+  transition: background-color 0.3s;
+}
+
+.ez-window pre > .ez-chunk {
+  border-left: 0.15rem solid transparent;
+  display: block;
+  min-width: max-content;
+  padding: 0 0.8rem 0 0.65rem;
+  transition: background-color 0.3s, border-color 0.3s;
+}
+
+.ez-chunk > span {
+  display: block;
+  transition: opacity 0.35s calc(var(--i) * 50ms),
+    transform 0.45s var(--ez-ease) calc(var(--i) * 50ms);
+}
+
+.ez-chunk--pending > span {
+  opacity: 0;
+  transform: translateY(0.4rem);
+  transition-delay: 0s;
+}
+
+.ez-demo .ez-lit {
+  background-color: var(--ez-lit);
+}
+
+.ez-window pre > .ez-chunk.ez-lit {
+  border-color: var(--ez-orange);
+}
+
+/* ---- Snippet generator ---- */
+
+/* Short choices: several of them fit on a row. */
+.ez-generator__options fieldset {
+  grid-column: auto;
+}
+
+/* The seven levels need the whole row. */
+@container (min-width: 32rem) {
+  .ez-generator__options fieldset:has(label:nth-child(7)) {
+    grid-column: span 2;
+  }
+}
+
+/* The previews have no chunk: their styled parts stay inline. */
+.ez-generator .ez-terminal pre > span {
+  display: inline;
+  min-width: 0;
+  padding: 0;
+}
+
+.md-typeset .ez-generator .ez-terminal pre {
+  padding-inline: 0.8rem;
+}
+
+.ez-generator [data-token] {
+  white-space: pre;
+}
+
+/* The edit button floats: it would push the header of the home page aside. */
+.md-content__inner:has(.ez-hero) > .md-content__button {
+  display: none;
+}
