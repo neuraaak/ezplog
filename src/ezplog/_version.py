@@ -7,4 +7,4 @@
 
 from __future__ import annotations
 
-__version__ = "2.6.12"
+__version__ = "2.6.13"

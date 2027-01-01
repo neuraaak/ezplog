@@ -18,13 +18,6 @@
   --ez-sheet: #231c1d;
 }
 
-/* ---- Hero logo ---- */
-
-/* The theme resets image heights, and an SVG has no natural size to fall back on. */
-.ez-hero__logo {
-  width: 6.4rem;
-}
-
 /* ---- Hero background ---- */
 
 /* A log file scrolling by, around the title: the last mask keeps it away from
