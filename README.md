@@ -11,7 +11,7 @@
 [![type checker](https://img.shields.io/badge/type%20checker-ty-261230?style=flat&logo=astral&logoColor=white&cacheSeconds=900)](https://github.com/astral-sh/ty)
 [![tests](https://img.shields.io/badge/tests-pytest-0A9EDC?style=flat&logo=pytest&logoColor=white&cacheSeconds=900)](https://github.com/pytest-dev/pytest)
 
-<img src="https://raw.githubusercontent.com/neuraaak/ezplog/refs/heads/main/docs/assets/logo.svg" alt="Ezplog logo" width="160">
+<img src="https://raw.githubusercontent.com/neuraaak/ezplog/refs/heads/main/docs/assets/logo.svg" alt="Ezplog logo" width="128">
 
 **ezplog** is a modern Python logging framework combining Rich console rendering and loguru file logging with an explicit app/lib compatibility model.
 
