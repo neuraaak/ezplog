@@ -48,8 +48,12 @@ pytest
 ### 5. Build the documentation in strict mode
 
 ```bash
-zensical build --strict
+uv run poe docs-build
 ```
+
+Edit logos and the favicon in `assets/branding/`. Both `uv run poe docs` and
+`uv run poe docs-build` copy them to `docs/assets/branding/` before Zensical
+starts. Restart the preview after changing the originals.
 
 ### 6. Regenerate the interactive widgets
 
@@ -67,7 +71,7 @@ uv run poe docs-widgets
 - [ ] `ruff format src tests` and `ruff check src tests` complete without errors.
 - [ ] `ty check` completes with expected diagnostics only.
 - [ ] `pytest` passes for impacted modules.
-- [ ] `zensical build --strict` succeeds with no warnings.
+- [ ] `uv run poe docs-build` succeeds with no warnings.
 - [ ] Any changed docs remain ==copy-paste runnable==.
 
 ## ✅ Result

@@ -14,7 +14,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ezplog"
-version = "2.6.13"
+version = "2.6.14"
 description = "Modern Python logging framework with Rich console output and loguru file logging, featuring advanced display capabilities, configuration management, and a simple typed API."
 readme = "README.md"
 requires-python = ">=3.13"
@@ -142,8 +142,9 @@ test = "pytest"
 test-ci = "pytest --cov-fail-under=70"
 test-unit = "pytest -m unit"
 test-fast = "pytest -n auto -m 'not slow'"
-docs = "zensical serve"
-docs-build = "zensical build --clean --strict"
+docs-assets = '''python -c "import shutil; shutil.copytree('assets/branding', 'docs/assets/branding', dirs_exist_ok=True)"'''
+docs = { cmd = "zensical serve", deps = ["docs-assets"] }
+docs-build = { cmd = "zensical build --clean --strict", deps = ["docs-assets"] }
 docs-coverage = "pytest --cov=src/ezplog --cov-report=html:docs/coverage/report --cov-report=xml -q"
 docs-widgets = "python .scripts/dev/generate_docs_widgets.py"
 graph = "python .scripts/dev/generate_architecture_graph.py"
